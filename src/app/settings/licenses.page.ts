@@ -101,5 +101,25 @@ export class LicensesPage {
     copyright: 'Copyright (c) 2018 Olivier Combe, Copyright (c) 2024 Andreas Löw / CodeAndWeb GmbH',
     license: 'MIT',
     homepage: 'https://github.com/ngx-translate/core#readme'
+  }, {
+    name: 'Open Lap',
+    copyright: 'Copyright © 2016-2026 Thomas Kemmer',
+    license: 'Apache-2.0',
+    homepage: 'https://github.com/tkem/openlap'
+  }, {
+    name: 'Ionicons',
+    copyright: 'Copyright (c) 2015-present Ionic',
+    license: 'MIT',
+    homepage: 'https://ionic.io/ionicons'
+  }, {
+    name: 'Saira Condensed (font)',
+    copyright: 'Copyright 2016 The Saira Project Authors, with reserved font name "Saira"',
+    license: 'SIL Open Font License 1.1',
+    homepage: 'https://github.com/Omnibus-Type/Saira'
+  }, {
+    name: 'Barlow Semi Condensed (font)',
+    copyright: 'Copyright 2017 The Barlow Project Authors',
+    license: 'SIL Open Font License 1.1',
+    homepage: 'https://github.com/jpt/barlow'
   }];
 }

@@ -9,3 +9,9 @@ for the changes.
 Carrera® is a registered trademark of Carrera Toys GmbH. Pit Wall is not
 an official Carrera® product, and is not affiliated with or endorsed by
 Carrera Toys GmbH.
+
+Bundled fonts: Saira Condensed (Copyright 2016 The Saira Project
+Authors) and Barlow Semi Condensed (Copyright 2017 The Barlow Project
+Authors), licensed under the SIL Open Font License, Version 1.1. The app
+icon source (res/icon-src/*.svg) embeds Saira Condensed under the same
+license.
