@@ -1,13 +1,13 @@
 {
-  "name": "openlap",
-  "author": "Thomas Kemmer",
-  "homepage": "https://github.com/tkem/openlap/",
-  "description": "Open Source Slotcar Race App for Carrera(R) Digital 124/132",
+  "name": "pitwall",
+  "author": "Synclytics (based on Open Lap by Thomas Kemmer)",
+  "homepage": "https://github.com/Blaz3nt/pit-wall/",
+  "description": "Open source race management for Carrera(R) Digital 124/132 slot car tracks",
   "license": "Apache-2.0",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/tkem/openlap"
+    "url": "https://github.com/Blaz3nt/pit-wall"
   },
   "scripts": {
     "ng": "ng",

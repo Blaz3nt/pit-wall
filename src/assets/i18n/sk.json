@@ -1,14 +1,14 @@
 {
-  "Welcome to Open Lap!":
-    "Vitajte v Open Lap!",
+  "Welcome to Pit Wall!":
+    "Vitajte v Pit Wall!",
   "Please select a Control Unit device from the menu.":
     "Prosím vyberte zariadenie Carrera® Control Unit zo zoznamu.",
   "If no devices are listed, please make sure that Bluetooth is enabled.":
     "Ak nie sú k dispozícii žiadne zariadenia, uistite sa že je zapnuté Bluetooth.",
   "To connect a Control Unit via USB, please change the":
     "Ak chcete pripojiť Control Unit cez USB, zmeňte",
-  "A new version of Open Lap is available. Do you want to update now?":
-    "Je k dispozícii nová verzia Open Lap. Chcete aktualizovať teraz?",
+  "A new version of Pit Wall is available. Do you want to update now?":
+    "Je k dispozícii nová verzia Pit Wall. Chcete aktualizovať teraz?",
   "Reset all user settings to default values?":
     "Resetovať všetky nastavenia na pôvodné hodnoty?",
   "Setting the fuel tank capacity for drivers 5 and 6 can only be performed directly on the Control Unit.":
@@ -33,7 +33,7 @@
     "Firmvér bol úspešne aktualizovaný na verziu {{version}}.",
 
   "About": "Informácie",
-  "About Open Lap": "O aplikácii Open Lap",
+  "About Pit Wall": "O aplikácii Pit Wall",
   "Apply all": "Aplikovať všetko",
   "Automatic": "Automaticky",
   "Autonomous Car": "Autonomous Car",
@@ -60,7 +60,7 @@
   "Driver {{number}}": "Vodič {{number}}",
   "Drivers": "Vodiči",
   "Event log": "Denník udalostí",
-  "Exit Open Lap?": "Ukončiť Open Lap?",
+  "Exit Pit Wall?": "Ukončiť Pit Wall?",
   "Exit": "Ukončiť",
   "False start": "Chybný štart",
   "Fastest lap": "Najrýchlejšie kolo",

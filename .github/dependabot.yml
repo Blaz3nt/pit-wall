@@ -8,4 +8,3 @@ updates:
       monthly-batch:
         patterns:
           - "*"
-    target-branch: "develop"

@@ -1,14 +1,14 @@
 {
-  "Welcome to Open Lap!":
-    "Üdv az Open Lapben!",
+  "Welcome to Pit Wall!":
+    "Üdv az Pit Wallben!",
   "Please select a Control Unit device from the menu.":
     "Kérlek, válassz egy Carrera® Control Unit eszközt a menüből.",
   "If no devices are listed, please make sure that Bluetooth is enabled.":
     "Ha nem látsz eszközöket, ellenőrizd, hogy a Bluetooth be van-e kapcsolva.",
   "To connect a Control Unit via USB, please change the":
     "A Control Unit USB-n keresztüli csatlakoztatásához módosítsd a",
-  "A new version of Open Lap is available. Do you want to update now?":
-    "Az Open Lap új verziója érhető el. Szeretnéd most frissíteni?",
+  "A new version of Pit Wall is available. Do you want to update now?":
+    "Az Pit Wall új verziója érhető el. Szeretnéd most frissíteni?",
   "Reset all user settings to default values?":
     "Minden felhasználói beállítást visszaállítasz alapértelmezettre?",
   "Setting the fuel tank capacity for drivers 5 and 6 can only be performed directly on the Control Unit.":
@@ -33,7 +33,7 @@
     "A firmware sikeresen frissítve lett a(z) {{version}} verzióra.",
 
   "About": "Névjegy",
-  "About Open Lap": "Open Lap névjegye",
+  "About Pit Wall": "Pit Wall névjegye",
   "Apply all": "Összes alkalmazása",
   "Automatic": "Automatikus",
   "Autonomous Car": "Autonomous Car",
@@ -60,7 +60,7 @@
   "Driver {{number}}": "{{number}}. pilóta",
   "Drivers": "Pilóták",
   "Event log": "Eseménynapló",
-  "Exit Open Lap?": "Kilépsz az Open Lapből?",
+  "Exit Pit Wall?": "Kilépsz az Pit Wallből?",
   "Exit": "Kilépés",
   "False start": "Hibás rajt",
   "Fastest lap": "Leggyorsabb kör",

@@ -154,7 +154,7 @@ export class MenuComponent implements OnChanges {
 
   onExitApp() {
     this.alert.show({
-      message: 'Exit Open Lap?',
+      message: 'Exit Pit Wall?',
       buttons: [{
         text: 'Cancel',
         role: 'cancel',

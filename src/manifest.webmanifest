@@ -1,11 +1,11 @@
 {
-  "name": "Open Lap",
-  "short_name": "Open Lap",
-  "theme_color": "#383a3e",
-  "background_color": "#222428",
+  "name": "Pit Wall",
+  "short_name": "Pit Wall",
+  "theme_color": "#0b0d12",
+  "background_color": "#0b0d12",
   "display": "fullscreen",
-  "scope": "/openlap/",
-  "start_url": "/openlap/index.html",
+  "scope": "/pit-wall/",
+  "start_url": "/pit-wall/index.html",
   "icons": [
     {
       "src": "assets/icons/icon-72x72.png",

@@ -856,7 +856,7 @@ export class RmsPage implements OnDestroy, OnInit {
 
   onExitApp() {
     this.alert.show({
-      message: 'Exit Open Lap?',
+      message: 'Exit Pit Wall?',
       buttons: [{
         text: 'Cancel',
         role: 'cancel',

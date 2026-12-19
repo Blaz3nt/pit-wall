@@ -1,3 +1,21 @@
+Pit Wall 1.0.0 (unreleased)
+---------------------------
+
+First release of Pit Wall, based on Open Lap 2.7.2 by Thomas Kemmer.
+
+- Dark "Pit Wall" design for trackside tablets, with bundled fonts.
+- Championships, tracks and track records, driver profiles.
+- Session history and post-race reports with charts.
+- Pit wall view: live delta, intervals, fuel range and pit strategy.
+- Starting grid from qualifying; ghost car and pace car setup.
+- Protocol monitor for the Control Unit messages.
+- Warnings for a missing pit lane adapter and a 6 driver display;
+  fuel mode and pit stop times in reports.
+
+
+Open Lap history
+================
+
 2.7.2 2026-08-07
 ----------------
 

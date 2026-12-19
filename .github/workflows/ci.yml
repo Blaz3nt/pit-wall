@@ -44,7 +44,7 @@ jobs:
           node-version: '>=20.5.0'
       - run: npm install -g @ionic/cli
       - run: npm ci
-      - run: ionic build --prod -- --base-href=/openlap/ --service-worker
+      - run: ionic build --prod -- --base-href=/pit-wall/ --service-worker
       - uses: actions/upload-artifact@v4
         with:
           name: pwa
@@ -54,7 +54,7 @@ jobs:
           path: www/
 
   deploy:
-    if: ${{ github.ref == 'refs/heads/master' }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     needs: pwa
     permissions:
       pages: write

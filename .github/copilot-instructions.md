@@ -1,21 +1,21 @@
-# Copilot Instructions for Open Lap
+# Copilot Instructions for Pit Wall
 
 ## Project Overview
 
 
 
-Open Lap is a slot car race management app for Carrera® DIGITAL 124/132 systems. To use Open Lap, compatible hardware such as the [Carrera Bluetooth Connect](https://carrera-toys.com/en-at/products/20030369-carrera-bluetooth-connect) is required to connect to the track's Control Unit.
+Pit Wall is a slot car race management app for Carrera® DIGITAL 124/132 systems. To use Pit Wall, compatible hardware such as the [Carrera Bluetooth Connect](https://carrera-toys.com/en-at/products/20030369-carrera-bluetooth-connect) is required to connect to the track's Control Unit.
 
 The app is built with [Ionic 8](https://ionicframework.com/), [Angular 20](https://angular.io/), and [Apache Cordova](https://cordova.apache.org/) for native mobile builds. It also runs as a Progressive Web App.
 
 
 ### Related Software
 
-Open Lap is an alternative to other slot car management apps:
+Pit Wall is an alternative to other slot car management apps:
 - [Carrera RaceApp](https://carrera-toys.com/en-at/pages/landing-page-race-app): Official app, no longer maintained, limited features.
 - [SmartRace](https://www.smartrace.de/en/): Commercial app with more features, but not free.
 
-Open Lap aims to provide a free, open-source solution for race management, focusing on usability and extensibility.
+Pit Wall aims to provide a free, open-source solution for race management, focusing on usability and extensibility.
 
 ## Architecture
 

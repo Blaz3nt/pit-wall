@@ -132,7 +132,7 @@ export class ProtocolPage implements OnDestroy, OnInit {
     const text = lines.join('\n');
     try {
       if (this.app.share) {
-        await this.app.share('Open Lap protocol log', text);
+        await this.app.share('Pit Wall protocol log', text);
       } else {
         await navigator.clipboard.writeText(text);
         this.toast.showShortCenter('Protocol log copied');

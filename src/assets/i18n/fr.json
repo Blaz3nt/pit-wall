@@ -1,14 +1,14 @@
 {
-  "Welcome to Open Lap!":
-    "Bienvenue sur Open Lap !",
+  "Welcome to Pit Wall!":
+    "Bienvenue sur Pit Wall !",
   "Please select a Control Unit device from the menu.":
     "Veuillez sélectionner une Carrera® Control Unit dans le menu.",
   "If no devices are listed, please make sure that Bluetooth is enabled.":
     "Si aucun périphérique ne figure dans la liste, assurez-vous que Bluetooth est activé.",
   "To connect a Control Unit via USB, please change the":
     "Pour connecter une Control Unit via USB, veuillez changer le",
-  "A new version of Open Lap is available. Do you want to update now?":
-    "Une nouvelle version d'Open Lap est disponible. Voulez-vous mettre à jour maintenant ?",
+  "A new version of Pit Wall is available. Do you want to update now?":
+    "Une nouvelle version d'Pit Wall est disponible. Voulez-vous mettre à jour maintenant ?",
   "Reset all user settings to default values?":
     "Remettre les réglages par défaut?",
   "Setting the fuel tank capacity for drivers 5 and 6 can only be performed directly on the Control Unit.":
@@ -33,7 +33,7 @@
     "Firmware mis à jour avec succès vers la version {{version}}.",
 
   "About": "À propos",
-  "About Open Lap": "À propos d'Open Lap",
+  "About Pit Wall": "À propos d'Pit Wall",
   "Apply all": "Appliquer tous les changements",
   "Automatic": "Automatique",
   "Autonomous Car": "Autonomous Car",
@@ -60,7 +60,7 @@
   "Driver {{number}}": "Pilote {{number}}",
   "Drivers": "Pilotes",
   "Event log": "Journal des évènements",
-  "Exit Open Lap?": "Quitter Open Lap?",
+  "Exit Pit Wall?": "Quitter Pit Wall?",
   "Exit": "Quitter",
   "False start": "Faux départ",
   "Fastest lap": "Meilleur tour",

@@ -354,7 +354,7 @@ export class ResultsPage implements OnDestroy, OnInit {
       lines.push(`${h.title}: ${h.name} ${h.value}`);
     }
     const text = lines.join('\n');
-    const subject = 'Open Lap \u00b7 ' + lines[0];
+    const subject = 'Pit Wall \u00b7 ' + lines[0];
     try {
       if (this.app.share) {
         await this.app.share(subject, text);

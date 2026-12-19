@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='utf-8'?>
-<widget android-versionCode="20720" id="at.co.kemmer.openlap" version="2.7.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
-    <name>OpenLap</name>
-    <description>Open Source Slotcar Race App for Carrera(R) Digital 124/132</description>
-    <author email="tkemmer@computer.org">Thomas Kemmer</author>
+<widget android-versionCode="10000" id="synclytics.pitwall" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>Pit Wall</name>
+    <description>Open source race management for Carrera(R) Digital 124/132 slot car tracks</description>
+    <author href="https://github.com/Blaz3nt/pit-wall">Synclytics</author>
     <content src="index.html" />
     <access origin="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <preference name="AutoHideSplashScreen" value="false" />
-    <preference name="BackgroundColor" value="#222428" />
+    <preference name="BackgroundColor" value="#0b0d12" />
     <preference name="BackupWebStorage" value="none" />
     <preference name="DefaultVolumeStream" value="media" />
     <preference name="DisallowOverscroll" value="true" />
@@ -19,7 +19,7 @@
     <preference name="ScrollEnabled" value="false" />
     <preference name="ShowSplashScreenSpinner" value="false" />
     <preference name="SplashMaintainAspectRatio" value="true" />
-    <preference name="SplashScreenBackgroundColor" value="#222428" />
+    <preference name="SplashScreenBackgroundColor" value="#0b0d12" />
     <preference name="SplashScreenDelay" value="3000" />
     <feature name="StatusBar">
         <param name="ios-package" onload="true" value="CDVStatusBar" />

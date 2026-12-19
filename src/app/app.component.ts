@@ -135,7 +135,7 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
         if (versionCode) {
           version += ` (${versionCode})`;
         }
-        this.logger.info("Open Lap", version, isDevMode() ? "[dev]" : "[prod]", "on", window?.navigator?.userAgent);
+        this.logger.info("Pit Wall", version, isDevMode() ? "[dev]" : "[prod]", "on", window?.navigator?.userAgent);
       });
     });
     this.subscription.add(this.settings.getOptions().subscribe(options => {
@@ -184,7 +184,7 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
 
   private update() {
     this.alert.show({
-      message: 'A new version of Open Lap is available. Do you want to update now?',
+      message: 'A new version of Pit Wall is available. Do you want to update now?',
       buttons: [{
         text: 'Cancel',
         role: 'cancel',
