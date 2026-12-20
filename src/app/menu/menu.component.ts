@@ -44,6 +44,10 @@ export class MenuComponent implements OnChanges {
   // the session currently on screen, highlighted in the menu
   activeSession: 'practice' | 'qualifying' | 'race' | null = null;
 
+  // only the race screen shows the menu button, so only allow swiping the
+  // menu open there; elsewhere Android's swipe-back gesture opened it
+  swipeGesture = true;
+
   constructor(
     private app: AppService,
     private logger: LoggingService,
@@ -62,6 +66,7 @@ export class MenuComponent implements OnChanges {
     ).subscribe((event: NavigationEnd) => {
       const match = /^\/rms\/(practice|qualifying|race)\b/.exec(event.urlAfterRedirects);
       this.activeSession = match ? match[1] as 'practice' | 'qualifying' | 'race' : null;
+      this.swipeGesture = /^\/rms\//.test(event.urlAfterRedirects);
     });
   }
 
@@ -76,7 +81,7 @@ export class MenuComponent implements OnChanges {
     if (!this.initialized && this.connections) {
       // workaround for Web Bluetooth/Serial: need user gesture for scanning
       if ((navigator as any).bluetooth || (navigator as any).serial) {
-        this.connections.ngOnInit();
+        this.connections.scan();
       }
       this.initialized = true;
     }

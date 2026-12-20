@@ -5,13 +5,15 @@
 
 @media (orientation: portrait) {
     :host {
-        font-size: 3vw;
+        /* portrait layouts have fewer columns (see PORTRAIT_FIELDS) */
+        font-size: 3.3vw;
     }
 }
 
 @media (orientation: landscape) {
     :host {
-        font-size: 2.5vw;
+        /* set on the board, inherited by its rows: smaller for the widest layouts */
+        font-size: var(--ol-board-font, 2.5vw);
     }
     ion-modal {
         :host {
@@ -29,6 +31,12 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.2;  /* Saira's default line height is very tall */
+}
+
+/* the race pit wall shows ten columns, which don't fit a 960px wide tablet
+   at the normal size */
+:host(.dense) {
+    --ol-board-font: 2vw;
 }
 
 leaderboard-head {
@@ -61,7 +69,11 @@ leaderboard-item.row {
 
 @media (orientation: landscape) {
     leaderboard-item.row {
-        height: min(1.95em, calc((100vh - 200px) / 8 - 0.14em));
+        /* in vw, not em, so the dense layout's smaller font keeps the row height.
+           Eight rows share the screen height left after the toolbar and race
+           controls (~160px) and the column headings, padding and key, which
+           scale with the font (~8vw) */
+        height: min(4.875vw, calc((100vh - 160px - 8vw) / 8 - 0.35vw));
     }
 }
 
@@ -194,11 +206,11 @@ leaderboard-item.row:active {
 
 .time {
     text-align: right;
-    width: 6em;
+    width: 5.4em;
 }
 .bestlap, .lastlap, .laptime {
     text-align: right;
-    width: 5em;
+    width: 4.6em;
 }
 .sector1, .sector2, .sector3 {
     text-align: right;
@@ -220,7 +232,7 @@ leaderboard-item.row:active {
     display: flex;
     align-items: center;
     text-align: left;
-    width: 4.5em;
+    width: 3.6em;
     padding-left: 0.6em !important;
 }
 
@@ -244,6 +256,7 @@ leaderboard-item.row:active {
             box-shadow: inset 0 0 0 0.12em var(--ol-amber);
         }
         .pit-clock {
+            margin-left: 0.3em;
             font-size: 1em;
             font-variant-numeric: tabular-nums;
         }
@@ -278,7 +291,7 @@ leaderboard-item.row:active {
     }
     padding-right: 0 !important;
     text-align: left;
-    width: 2.4em;
+    width: 3.4em;
 }
 
 /* column headings */
@@ -322,7 +335,7 @@ span.sector {
 }
 .delta {
     text-align: right;
-    width: 5em;
+    width: 4.6em;
 }
 span.delta {
     color: var(--ol-text-2);
@@ -339,7 +352,7 @@ span.delta {
 }
 .interval {
     text-align: right;
-    width: 4.5em;
+    width: 4.6em;
 }
 /* within a second of the car ahead: close enough to attack */
 span.interval.close {
@@ -347,14 +360,14 @@ span.interval.close {
 }
 .fuellaps {
     text-align: right;
-    width: 3.5em;
+    width: 2.6em;
 }
 span.fuellaps.low {
     color: var(--ol-amber);
 }
 .strategy {
     text-align: left;
-    width: 7em;
+    width: 6.4em;
     padding-left: 0.6em !important;
 }
 span.plan {

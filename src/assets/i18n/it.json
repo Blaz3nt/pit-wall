@@ -198,6 +198,8 @@
   "Best fuel economy": "Consumo migliore",
   "Fastest {{fastest}} s · total {{total}} s": "Più veloce {{fastest}} s · totale {{total}} s",
 
+  "Ghost car": "Auto fantasma",
+  "Pace car": "Pace car",
   "notifications": {
     "locale": "it-IT",
     "example": "Questo è un esempio di sintesi vocale in italiano",

@@ -255,11 +255,18 @@ export class RmsPage implements OnDestroy, OnInit {
       })
     );
 
-    const drivers = this.settings.getDrivers().pipe(switchMap(drivers => {
+    // with the Control Unit set to 6 drivers, cars 7 and 8 can only be the
+    // ghost and pace cars, so name them that way instead of "Driver 7/8"
+    const display = cu.getDisplay().pipe(distinctUntilChanged(), startWith(8));
+    const drivers = combineLatest([this.settings.getDrivers(), display]).pipe(switchMap(([drivers, display]) => {
       const observables = drivers.map((obj, index) => {
         const code = obj.code || '#' + (index + 1);
         if (obj.name) {
           return of({name: obj.name, code: code, color: obj.color});
+        } else if (display == 6 && (index == 6 || index == 7)) {
+          return this.getTranslations(index == 6 ? 'Ghost car' : 'Pace car').pipe(map((name: string) => {
+            return {name: name, code: code, color: obj.color}
+          }));
         } else {
           return this.getTranslations('Driver {{number}}', {number: index + 1}).pipe(map((name: string) => {
             return {name: name, code: code, color: obj.color}

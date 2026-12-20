@@ -198,6 +198,8 @@
   "Best fuel economy": "Geringster Verbrauch",
   "Fastest {{fastest}} s · total {{total}} s": "Schnellster {{fastest}} s · gesamt {{total}} s",
 
+  "Ghost car": "Ghostcar",
+  "Pace car": "Pace Car",
   "notifications": {
     "locale": "de-DE",
     "example": "Dies ist ein Beispiel für Sprachsynthese in Deutsch",

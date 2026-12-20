@@ -242,11 +242,17 @@
       font-weight: 800;
       font-size: 20px;
     }
+    /* not display: flex, which stops the td from acting as a table cell
+       (it then sat higher than the rest of the row, with its own border) */
     .driver {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      white-space: nowrap;
       font-weight: 700;
+      > * {
+        vertical-align: middle;
+      }
+      .pb {
+        margin-left: 8px;
+      }
     }
   }
 
@@ -261,7 +267,7 @@
   }
 
   .classification .stripe {
-    margin-right: 0;
+    margin-right: 8px;
   }
 
   .pb {

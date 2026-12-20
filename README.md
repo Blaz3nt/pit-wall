@@ -27,6 +27,36 @@ Pit Wall lets you
   compatible equipment.
 - see the raw Control Unit messages in a protocol monitor.
 
+<table>
+  <tr>
+    <td><img src="docs/screenshots/pit-wall.png" alt="Race on the pit wall view: gaps, delta, fuel, range, pit strategy and pit stop timers"></td>
+    <td><img src="docs/screenshots/race-report.png" alt="Race report with podium and highlights"></td>
+  </tr>
+  <tr>
+    <td align="center">Pit wall view: gaps, fuel range, pit calls and live pit stop timers</td>
+    <td align="center">Race report: podium, fastest lap, fastest pit stop and more</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/lap-chart.png" alt="Lap time chart for every driver"></td>
+    <td><img src="docs/screenshots/driver-profile.png" alt="Driver profile with wins, podiums and recent races"></td>
+  </tr>
+  <tr>
+    <td align="center">Lap times, positions and gaps, lap by lap</td>
+    <td align="center">Driver profiles that build up over every race night</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/race-setup.png" alt="Race setup: laps, time, drivers and starting grid"></td>
+    <td><img src="docs/screenshots/menu.png" alt="Menu with sessions, championship, results, profiles and tracks"></td>
+  </tr>
+  <tr>
+    <td align="center">Race setup</td>
+    <td align="center">Everything one tap away from the race screen</td>
+  </tr>
+</table>
+
+Pit Wall is designed for a tablet beside the track, and also works on
+phones (upright or sideways) and in a desktop browser.
+
 Some features, such as the start light and pace car buttons, require
 Carrera® Control Unit firmware version 5331 or higher. Check Lane
 support requires at least firmware version 5336.
@@ -49,10 +79,13 @@ a computer.
    source**, then go back.
 4. Tap **Install**. If Play Protect warns that the app is from an
    unknown developer, tap **More details** and then **Install anyway**.
-5. Open Pit Wall, go to **Settings → Connection**, and choose your
-   Carrera® Bluetooth Connect or USB connection. Allow Bluetooth (and,
-   on older Android versions, location) access when asked; Pit Wall
-   only uses it to find the Control Unit.
+5. Open Pit Wall and allow Bluetooth (and, on older Android versions,
+   location) access when asked; Pit Wall only uses it to find the
+   Control Unit. Then tap the menu button (☰) at the top left and pick
+   your Carrera® Bluetooth Connect or USB connection.
+
+No Control Unit at hand? Turn on **Settings → Connection → Demo Control
+Unit** and pick it from the menu to try Pit Wall with simulated cars.
 
 You can turn **Allow from this source** off again afterwards. To update,
 download the newer APK and install it over the top: your drivers, cars

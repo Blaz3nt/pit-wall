@@ -198,6 +198,8 @@
   "Best fuel economy": "Legjobb fogyasztás",
   "Fastest {{fastest}} s · total {{total}} s": "Leggyorsabb {{fastest}} s · összesen {{total}} s",
 
+  "Ghost car": "Szellemautó",
+  "Pace car": "Biztonsági autó",
   "notifications": {
     "locale": "hu-HU",
     "example": "Ez egy példa magyar beszédszintézisre",

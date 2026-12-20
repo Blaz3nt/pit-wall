@@ -33,6 +33,18 @@
             </ng-container>
         </span>
     </ng-template>
+    <ng-template ngSwitchCase="bestlap">
+        <span [ngClass]="{notime: !item.best[0]}">
+            {{(item.best[0] | time:'s.sss') || 'NO&thinsp;TIME'}}
+        </span>
+    </ng-template>
+    <!-- practice/qualifying: best lap against the fastest car, and the car ahead -->
+    <ng-template ngSwitchCase="gap">
+        {{(item.position && item.best[0] && ranked && ranked.length && ranked[0].best[0] ? item.best[0] - ranked[0].best[0] : null) | time:'+s.sss'}}
+    </ng-template>
+    <ng-template ngSwitchCase="int">
+        {{(item.position && item.best[0] && ranked && ranked.length > item.position - 1 && ranked[item.position - 1].best[0] ? item.best[0] - ranked[item.position - 1].best[0] : null) | time:'+s.sss'}}
+    </ng-template>
     <ng-template ngSwitchCase="lastlap">
         <span [ngClass]="{best: item.last[0] == item.best[0], allbest: item.last[0] == best[0], notime: !item.last[0]}">
             {{(item.last[0] | time:'s.sss') || 'NO&thinsp;TIME'}}

@@ -198,6 +198,8 @@
   "Best fuel economy": "Najlepsze spalanie",
   "Fastest {{fastest}} s · total {{total}} s": "Najszybszy {{fastest}} s · łącznie {{total}} s",
 
+  "Ghost car": "Samochód widmo",
+  "Pace car": "Samochód bezpieczeństwa",
   "notifications": {
     "locale": "pl-PL",
     "example": "To jest przykład syntezy mowy w języku polskim",

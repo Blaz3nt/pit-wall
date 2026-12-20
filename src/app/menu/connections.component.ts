@@ -35,6 +35,25 @@ export class ConnectionsComponent implements OnDestroy, OnInit {
   {}
 
   ngOnInit() {
+    // scan once the settings are known, and again when the demo or backend
+    // settings change; scanning before they had loaded left the Demo Control
+    // Unit out of the list until the app was restarted
+    this.subscription.add(this.settings.getConnection().subscribe(value => {
+      const changed = !this.initialized
+        || this.demoControlUnit != value.demoControlUnit
+        || this.backendFilter != value.backendFilter;
+      this.demoControlUnit = value.demoControlUnit;
+      this.backendFilter = value.backendFilter;
+      this.initialized = true;
+      if (changed) {
+        this.scan();
+      }
+    }));
+  }
+
+  private initialized = false;
+
+  scan() {
     this.platform.ready().then(() => {
       const scans = this.backends.filter(backend => {
         if (backend.type == 'demo') {
@@ -65,10 +84,6 @@ export class ConnectionsComponent implements OnDestroy, OnInit {
         }, [])
       );
     });
-    this.subscription.add(this.settings.getConnection().subscribe(value => {
-      this.demoControlUnit = value.demoControlUnit;
-      this.backendFilter = value.backendFilter;
-    }));
   }
 
   ngOnDestroy() {

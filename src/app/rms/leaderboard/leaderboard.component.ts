@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, Input, OnDestroy, ViewChild } from '@angular/core';
 
 import { IonModal, Platform } from '@ionic/angular';
 
@@ -37,6 +37,41 @@ const FIELDS = [{
     'time bestlap lastlap laps pits fuel status',
     'time sector1 sector2 sector3 lastlap fuel status',
     'time interval lastlap delta fuel fuellaps strategy status'
+  ]
+}];
+
+// phones held upright have room for about five columns besides the car
+const PORTRAIT_FIELDS = [{
+  practice: [
+    'bestlap gap lastlap laps status',
+    'bestlap sector1 sector2 sector3 status',
+    'bestlap lastlap delta laps status'
+  ],
+  qualifying: [
+    'bestlap gap lastlap laps status',
+    'bestlap sector1 sector2 sector3 status',
+    'bestlap lastlap delta laps status'
+  ],
+  race: [
+    'time bestlap lastlap laps status',
+    'time sector1 sector2 sector3 status',
+    'time interval delta laps status'
+  ]
+}, {
+  practice: [
+    'bestlap gap lastlap fuel status',
+    'bestlap sector1 sector2 sector3 status',
+    'bestlap delta fuel fuellaps status'
+  ],
+  qualifying: [
+    'bestlap gap lastlap fuel status',
+    'bestlap sector1 sector2 sector3 status',
+    'bestlap delta fuel fuellaps status'
+  ],
+  race: [
+    'time lastlap pits fuel status',
+    'time sector1 sector2 sector3 status',
+    'time delta fuellaps strategy status'
   ]
 }];
 
@@ -137,8 +172,14 @@ export class LeaderboardComponent implements OnDestroy {
   }
 
   get fields() {
-    const f = FIELDS[this.pitlane ? 1 : 0][this.mode][this.pitwall ? 2 : this.sectors ? 1 : 0];
-    return ((this.platform.isPortrait() ? 'code' : 'number name') + ' ' + f).split(/\s+/);
+    const portrait = this.platform.isPortrait();
+    const f = (portrait ? PORTRAIT_FIELDS : FIELDS)[this.pitlane ? 1 : 0][this.mode][this.pitwall ? 2 : this.sectors ? 1 : 0];
+    return ((portrait ? 'code' : 'number name') + ' ' + f).split(/\s+/);
+  }
+
+  // the widest layouts get a smaller font, see leaderboard.component.scss
+  @HostBinding('class.dense') get dense() {
+    return this.fields.length >= 10;
   }
 
   get detailFields() {

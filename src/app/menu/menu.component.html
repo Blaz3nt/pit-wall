@@ -1,4 +1,4 @@
-<ion-menu contentId="menu-content" (ionDidClose)="onMenuClose()" (ionDidOpen)="onMenuOpen()">
+<ion-menu contentId="menu-content" [swipeGesture]="swipeGesture" (ionDidClose)="onMenuClose()" (ionDidOpen)="onMenuOpen()">
   <ion-content class="ol-menu">
     <div class="brand">
       <span class="checker" aria-hidden="true"></span>

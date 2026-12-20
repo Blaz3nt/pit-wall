@@ -1,5 +1,27 @@
-Pit Wall 1.0.0 (unreleased)
----------------------------
+Pit Wall 1.0.1 2026-12-20
+-------------------------
+
+- Restore the best lap, gap and interval columns in practice and
+  qualifying, which were showing blank.
+- Fit the race pit wall view on 960px wide tablets: names, strategy
+  calls and pit stop timers were cut off.
+- Fit all eight cars on laptop screens, and use fewer, larger columns
+  on phones held upright.
+- Finish the race when the only cars left are parked in the pits
+  (Open Lap #48), so the race report is saved.
+- Ignore sector times after a missed start line or Check Lane
+  (Open Lap #168).
+- Only allow swiping the menu open on the race screen, so Android's
+  back gesture works elsewhere (Open Lap #196).
+- Name cars 7 and 8 "Ghost car" and "Pace car" when the Control Unit
+  is set to 6 drivers (Open Lap #166).
+- Show the Demo Control Unit in the menu without restarting the app.
+- Align the driver column in race report tables; slimmer scrollbars and
+  tighter chart tabs on phones and desktop browsers.
+
+
+Pit Wall 1.0.0 2026-12-20
+-------------------------
 
 First release of Pit Wall, based on Open Lap 2.7.2 by Thomas Kemmer.
 

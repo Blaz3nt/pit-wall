@@ -9,6 +9,9 @@
 
 :root {
   color-scheme: dark;  // dark scrollbars and native form controls
+  // slim scrollbars for desktop browsers (inherited into Ionic's shadow DOM)
+  scrollbar-width: thin;
+  scrollbar-color: #3a4253 transparent;
 
   /** Pit Wall design tokens (use these in component styles) **/
   --ol-bg: #0b0d12;          // page ground (asphalt)

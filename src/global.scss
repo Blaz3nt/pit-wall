@@ -234,6 +234,15 @@ ion-segment-button {
     font-weight: 700;
     letter-spacing: 0.1em;
 }
+/* phones held upright: tighter, so labels like "Lap times" aren't cut off */
+@media (max-width: 480px) {
+    ion-segment-button {
+        --padding-start: 4px;
+        --padding-end: 4px;
+        min-width: 0;
+        letter-spacing: 0.03em;
+    }
+}
 
 ion-segment-button::part(indicator) {
     display: none;

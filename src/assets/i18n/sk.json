@@ -198,6 +198,8 @@
   "Best fuel economy": "Najnižšia spotreba",
   "Fastest {{fastest}} s · total {{total}} s": "Najrýchlejšia {{fastest}} s · spolu {{total}} s",
 
+  "Ghost car": "Duchové auto",
+  "Pace car": "Pace car",
   "notifications": {
     "locale": "sk-SK",
     "example": "Toto je príklad syntézy reči v slovenčine",

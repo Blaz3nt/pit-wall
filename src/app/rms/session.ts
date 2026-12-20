@@ -1,10 +1,14 @@
-import { EMPTY, BehaviorSubject, Observable, interval, merge } from 'rxjs';
-import { combineLatestWith, distinctUntilChanged, filter, groupBy, map, mergeMap, scan, share, shareReplay, startWith, tap, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, BehaviorSubject, Observable, interval, merge, of, timer as delay } from 'rxjs';
+import { combineLatestWith, distinctUntilChanged, filter, groupBy, map, mergeMap, scan, share, shareReplay, startWith, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { RaceOptions } from '../app-settings';
 import { ControlUnit } from '../carrera';
 
 const TIMER_INTERVAL = 500;
+
+// a car still in the pits this long after everyone else has taken the flag
+// is treated as retired, so the session can finish
+const PARKED_TIMEOUT = 10000;
 
 function createMask(first: number, last: number) {
   let mask = 0;
@@ -145,7 +149,25 @@ export class Session {
     this.allFinished = this.ranking.pipe(
       combineLatestWith(this.finished),
       map(([cars, fini]) => {
-        return fini && cars.every(e => e.finished);
+        if (!fini) {
+          return 'racing';
+        } else if (cars.every(e => e.finished)) {
+          return 'done';
+        } else if (cars.every(e => e.finished || e.pit)) {
+          return 'parked';
+        } else {
+          return 'racing';
+        }
+      }),
+      distinctUntilChanged(),
+      switchMap(state => {
+        if (state === 'done') {
+          return of(true);
+        } else if (state === 'parked') {
+          return delay(PARKED_TIMEOUT).pipe(map(() => true), startWith(false));
+        } else {
+          return of(false);
+        }
       }),
       startWith(false),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -238,7 +260,10 @@ export class Session {
               this.finish(id);
               finished = true;
             }
-          } else {
+          } else if (tail.length === sensor - 1) {
+            // only time a sector when the previous sensor was seen in this
+            // lap; a missed start line or Check Lane would otherwise give a
+            // bogus sector time (e.g. 0.000) and spoil the best sector
             const index = sensor - 1;
             tail[index] = time;
             last[index] = time - tail[index - 1];
