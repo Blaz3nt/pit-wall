@@ -5,6 +5,9 @@ car tracks, built for running race nights from a tablet at the side of
 the track. It is based on [Open Lap](https://github.com/tkem/openlap)
 by Thomas Kemmer.
 
+**[Try it in your browser](https://blaz3nt.github.io/pit-wall/)** ·
+**[Download for Android](https://github.com/Blaz3nt/pit-wall/releases/latest)**
+
 Pit Wall lets you
 
 - connect via Bluetooth LE using [Carrera® Bluetooth
@@ -56,6 +59,25 @@ Pit Wall lets you
 
 Pit Wall is designed for a tablet beside the track, and also works on
 phones (upright or sideways) and in a desktop browser.
+
+
+Try It in Your Browser
+------------------------------------------------------------------------
+
+Open **https://blaz3nt.github.io/pit-wall/** on any phone, tablet or
+computer. Nothing to install.
+
+- **Just looking?** Go to **Settings → Connection**, turn on **Demo
+  Control Unit**, then pick it from the menu (☰) to race simulated cars.
+- **Racing for real?** Use Chrome or Edge on a computer or an Android
+  device to connect to your Control Unit with Carrera® Bluetooth Connect
+  or a USB cable. Safari, iPhones and iPads can't connect to a Control
+  Unit from a web page, but the demo works there.
+- **Keep it handy:** Chrome and Edge offer to install Pit Wall as an
+  app, so it opens from your home screen or desktop like any other.
+
+Your drivers, race history and settings are stored in that browser on
+that device only.
 
 Some features, such as the start light and pace car buttons, require
 Carrera® Control Unit firmware version 5331 or higher. Check Lane
