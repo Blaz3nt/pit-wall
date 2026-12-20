@@ -28,7 +28,7 @@ export interface DriverReport {
   pitLaps: number[];  // 1-based laps with a pit stop
   pitTimes: number[];  // milliseconds in the pit lane per stop, if recorded
   fuelPerLap?: number;
-  previousBest?: number;  // driver's best on this track in this session type before
+  previousBest?: number;  // driver's best on this track in any earlier session
   personalBest?: boolean;
 }
 
@@ -175,11 +175,11 @@ export class ResultsPage implements OnDestroy, OnInit {
       } else if (stats.best && leader && getLapStats(leader).best) {
         report.gap = '+' + ((stats.best - getLapStats(leader).best) / 1000).toFixed(3);
       }
-      // personal best on this track for this session type, from earlier sessions
+      // personal best on this track in any earlier session, whatever the type
       if (r.name && record.track && stats.best) {
         const key = r.name.trim().toLowerCase();
         const earlier = history.sessions
-          .filter(s => s.date < record.date && s.track == record.track && s.mode == record.mode)
+          .filter(s => s.date < record.date && s.track == record.track)
           .map(s => s.results.find(x => (x.name || '').trim().toLowerCase() == key))
           .filter(x => x && x.best[0])
           .map(x => x.best[0]);

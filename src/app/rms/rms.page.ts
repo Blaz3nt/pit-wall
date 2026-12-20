@@ -87,6 +87,11 @@ export class RmsPage implements OnDestroy, OnInit {
   private modeBest = Infinity;  // current track's record for this session type
   private trackSave = Promise.resolve();
 
+  // personal bests: earlier sessions, and each driver's best lap on the current
+  // track in any session, keyed by "track|name"; null until loaded
+  private pbSessions: SessionRecord[] = null;
+  private pbBest = new Map<string, number>();
+
   // session history: every session is saved lap by lap for reports and profiles
   private sessionId: string;
   private sessionDate: number;
@@ -209,6 +214,36 @@ export class RmsPage implements OnDestroy, OnInit {
     }));
   }
 
+  // the name a car's driver is saved under, as in the session history
+  private settingsName(id: number) {
+    return this.driverSettings[id]?.name;
+  }
+
+  // checks a lap against the driver's personal best and remembers it if faster
+  private isPersonalBest(name: string, lap: number) {
+    if (!name || !this.track || !this.pbSessions) {
+      return false;
+    }
+    const who = name.trim().toLowerCase();
+    const key = this.track.id + '|' + who;
+    if (!this.pbBest.has(key)) {
+      const times = this.pbSessions
+        .filter(s => s.track == this.track.id && s.id != this.sessionId)
+        .map(s => s.results.find(r => (r.name || '').trim().toLowerCase() == who))
+        .filter(r => r && r.best[0])
+        .map(r => r.best[0]);
+      this.pbBest.set(key, times.length ? Math.min(...times) : Infinity);
+    }
+    // no earlier session here: this one sets the time to beat next time,
+    // rather than announcing every improvement on the first lap
+    const best = this.pbBest.get(key);
+    if (best != Infinity && lap < best) {
+      this.pbBest.set(key, lap);
+      return true;
+    }
+    return false;
+  }
+
   private saveTrackRecord(trackId: string, record: TrackRecord) {
     // serialize saves, so a slower lap saved late never overwrites a faster one
     this.trackSave = this.trackSave.then(async () => {
@@ -233,6 +268,13 @@ export class RmsPage implements OnDestroy, OnInit {
     this.fuelAtLine = [];
     this.timeLeft = options.time || undefined;
     this.preStart = true;
+    this.pbSessions = null;
+    this.pbBest.clear();
+    this.historySave.then(() => firstValueFrom(this.settings.getHistory())).then(history => {
+      this.pbSessions = history.sessions || [];
+    }).catch(error => {
+      this.logger.error('Error loading personal bests', error);
+    });
     this.grid = [];
     this.gridSource = null;
     this.gridOrder = null;
@@ -302,13 +344,21 @@ export class RmsPage implements OnDestroy, OnInit {
             this.modeBest = lap;
             events.push(['moderecord', curr.id, {track: this.track.id, time: lap, car: curr.id}]);
           }
+          // personal best: faster than the driver's best on this track in any
+          // earlier session, whatever the type (or earlier in this one); a track
+          // record already says it all
+          let personalBest = false;
+          if (curr.id < 6 && lap > 0 && this.isPersonalBest(this.settingsName(curr.id), lap) && !trackRecord) {
+            personalBest = true;
+            events.push(['personalbest', curr.id, {time: lap}]);
+          }
           curr.best.forEach((time, index) => {
             if ((time || Infinity) < best[index]) {
               // the very first time of the session is trivially the fastest, so only
               // announce improvements on it; a track record replaces the fastest lap message
               const first = best[index] == Infinity;
               best[index] = time;
-              if (!first && !(index == 0 && trackRecord)) {
+              if (!first && !(index == 0 && (trackRecord || personalBest))) {
                 events.push([index ? 'bests' + index : 'bestlap', curr.id]);
               }
             }
@@ -508,6 +558,12 @@ export class RmsPage implements OnDestroy, OnInit {
       }
       if (options.speech && notifications[event] && notifications[event].enabled) {
         let message = notifications[event].message || translations[event];
+        if (event == 'personalbest' && data?.time) {
+          // e.g. "5.432", read out with the decimal separator of the speech language
+          message += ' ' + (data.time / 1000).toLocaleString(translations['locale'] || undefined, {
+            minimumFractionDigits: 3, maximumFractionDigits: 3
+          });
+        }
         if (driver && driver.name) {
           this.speech.speak(driver.name + ': ' + message);
         } else {

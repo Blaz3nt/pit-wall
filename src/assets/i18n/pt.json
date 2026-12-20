@@ -203,6 +203,7 @@
   "This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.": "Este navegador não consegue ligar-se a uma Control Unit. Use o Chrome ou o Edge num computador ou dispositivo Android, ou a app Pit Wall para Android.",
   "To try Pit Wall with simulated cars, turn on the": "Para experimentar o Pit Wall com carros simulados, ative a",
   "and pick it from the menu.": "e escolha-a no menu.",
+  "Personal best": "Recorde pessoal",
   "notifications": {
     "locale": "pt-BR",
     "example": "Este é um exemplo de síntese de fala em Português",
@@ -223,6 +224,7 @@
     "greenflag": "Pista limpa!",
     "newleader": "Na liderança!",
     "oneminute": "Falta um minuto!",
+    "personalbest": "Recorde pessoal!",
     "pitenter": "No pit!",
     "pitexit": "De volta a pista!",
     "timeout": "Acabou o tempo!",

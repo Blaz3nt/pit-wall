@@ -1,19 +1,18 @@
 import { Championships, History, SessionMode, Tracks } from '../app-settings';
 import { getStandings } from '../championship/championship';
 import { getLapStats } from '../history/history';
-import { getModeRecord } from '../tracks/tracks';
 
 export interface TrackBest {
   track: string;
   trackName: string;
-  mode: SessionMode;
-  time: number;  // personal best lap
+  mode: SessionMode;  // the type of session it was set in
+  time: number;  // personal best lap, in any session on this track
   date: number;
   sessionId: string;
-  sessions: number;  // sessions of this type driven on this track
+  sessions: number;  // sessions driven on this track
   bestSectors: number[];  // best of each sector over all those sessions
   ideal?: number;  // best sectors combined
-  record?: number;  // the track's record for this session type
+  record?: number;  // the track's record
   recordHolder?: string;
   isRecord: boolean;  // this driver holds it
 }
@@ -51,7 +50,7 @@ export interface Profile {
   titles: {name: string, date: number}[];
   recordsHeld: number;  // tracks where this driver holds the outright record
   form: FormEntry[];  // last five races, most recent first
-  tracks: {track: string, trackName: string, bests: TrackBest[]}[];
+  tracks: TrackBest[];  // personal best on each track
   rivals: Rival[];
   firstSeen: number;
   lastSeen: number;
@@ -135,9 +134,9 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
       if (session.complete && session.mode == 'qualifying' && session.results.indexOf(r) == 0 && s.best) {
         p.poles += 1;
       }
-      // personal bests per track and session type
+      // personal best per track, whatever the session type
       if (session.track && s.best) {
-        const id = session.track + '|' + session.mode;
+        const id = session.track;
         const map = bests.get(p.key);
         let b = map.get(id);
         if (!b) {
@@ -153,6 +152,7 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
           b.time = s.best;
           b.date = session.date;
           b.sessionId = session.id;
+          b.mode = session.mode;
         }
         b.sectorLists.push(s.bestSectors);
       }
@@ -175,8 +175,7 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
     }
     p.form = p.form.slice(0, 5);
     p.rivals = Array.from(rivals.get(p.key).values()).sort((a, b) => (b.ahead + b.behind) - (a.ahead + a.behind));
-    // group personal bests by track
-    const byTrack = new Map<string, {track: string, trackName: string, bests: TrackBest[]}>();
+    p.tracks = [];
     for (const b of bests.get(p.key).values()) {
       const n = Math.max(0, ...b.sectorLists.map(l => l.length));
       b.bestSectors = [];
@@ -189,7 +188,7 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
       }
       delete (b as any).sectorLists;
       const track = tracks.tracks.find(t => t.id == b.track);
-      const record = getModeRecord(track, b.mode);
+      const record = track?.record;
       if (track) {
         b.trackName = track.name;
       }
@@ -198,16 +197,9 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
         b.recordHolder = record.name;
         b.isRecord = profileKey(record.name) == p.key && record.time <= b.time;
       }
-      const group = byTrack.get(b.track) || {track: b.track, trackName: b.trackName, bests: []};
-      group.trackName = b.trackName;
-      group.bests.push(b);
-      byTrack.set(b.track, group);
+      p.tracks.push(b);
     }
-    const order = {race: 0, qualifying: 1, practice: 2};
-    p.tracks = Array.from(byTrack.values()).map(g => {
-      g.bests.sort((a, b) => order[a.mode] - order[b.mode]);
-      return g;
-    }).sort((a, b) => a.trackName.localeCompare(b.trackName));
+    p.tracks.sort((a, b) => (a.trackName || '').localeCompare(b.trackName || ''));
     p.recordsHeld = tracks.tracks.filter(t => t.record && profileKey(t.record.name) == p.key).length;
   }
 

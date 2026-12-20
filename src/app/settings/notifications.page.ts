@@ -58,6 +58,9 @@ export class NotificationsPage implements OnDestroy, OnInit {
     id: 'trackrecord',
     label: 'Track record',
   }, {
+    id: 'personalbest',
+    label: 'Personal best',
+  }, {
     id: 'bests1',
     label: 'Fastest sector 1',
   }, {

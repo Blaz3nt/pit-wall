@@ -44,6 +44,7 @@ const NOTIFICATIONS = {
   greenflag: true,
   newleader: true,
   oneminute: true,
+  personalbest: true,
   pitenter: false,
   pitexit: false,
   timeout: true,

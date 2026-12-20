@@ -85,12 +85,11 @@
     <section class="card">
       <h2 class="ol-label">{{'Personal bests' | translate}}</h2>
       <p class="empty" *ngIf="!profile.tracks.length" translate>No laps on a selected track yet. Choose a track when you start a session to record personal bests.</p>
-      <div class="track" *ngFor="let t of profile.tracks">
-        <h3>{{t.trackName}}</h3>
+      <div class="track" *ngIf="profile.tracks.length">
         <table>
           <thead>
             <tr>
-              <th>{{'Session' | translate}}</th>
+              <th>{{'Track' | translate}}</th>
               <th class="num">{{'Personal best' | translate}}</th>
               <th class="num">{{'Ideal lap' | translate}}</th>
               <th class="num">{{'Track record' | translate}}</th>
@@ -98,11 +97,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let b of t.bests">
-              <td>{{modeName(b.mode) | translate}}</td>
+            <tr *ngFor="let b of profile.tracks">
+              <td class="name">{{b.trackName}}</td>
               <td class="num">
                 <a class="pb" [routerLink]="['/results', b.sessionId]" [class.record]="b.isRecord">{{b.time | time:'s.sss'}}</a>
-                <small class="date">{{b.date | date:'shortDate'}}</small>
+                <small class="date">{{modeName(b.mode) | translate}} · {{b.date | date:'shortDate'}}</small>
               </td>
               <td class="num">{{b.ideal | time:'s.sss'}}</td>
               <td class="num">
