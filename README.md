@@ -32,6 +32,38 @@ Carrera® Control Unit firmware version 5331 or higher. Check Lane
 support requires at least firmware version 5336.
 
 
+Installing on Android
+------------------------------------------------------------------------
+
+Pit Wall runs on Android 8.1 or newer. Until it is on Google Play, you
+can install it straight from GitHub. You do not need developer mode or
+a computer.
+
+1. On your phone or tablet, open the [latest
+   release](https://github.com/Blaz3nt/pit-wall/releases/latest) and
+   tap the `PitWall-x.y.z.apk` file under **Assets** to download it.
+2. When the download finishes, tap it (or open it from the **Files**
+   app, under **Downloads**).
+3. Android will say that your browser or Files app isn't allowed to
+   install unknown apps. Tap **Settings**, turn on **Allow from this
+   source**, then go back.
+4. Tap **Install**. If Play Protect warns that the app is from an
+   unknown developer, tap **More details** and then **Install anyway**.
+5. Open Pit Wall, go to **Settings → Connection**, and choose your
+   Carrera® Bluetooth Connect or USB connection. Allow Bluetooth (and,
+   on older Android versions, location) access when asked; Pit Wall
+   only uses it to find the Control Unit.
+
+You can turn **Allow from this source** off again afterwards. To update,
+download the newer APK and install it over the top: your drivers, cars
+and race history are kept. If Android says the app "conflicts with an
+existing package", you have a build signed with a different key, such
+as a test build; uninstall that first (this deletes its data).
+
+Every release lists the SHA-256 checksum of the APK and the signing
+certificate fingerprint, if you want to check your download.
+
+
 Building from Source
 ------------------------------------------------------------------------
 
