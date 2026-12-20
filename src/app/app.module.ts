@@ -66,7 +66,10 @@ export function swRegistrationOptions(platform: Platform) {
   bootstrap: [AppComponent], 
   imports: [
     BrowserModule,
-    IonicModule.forRoot(),
+    // one look on every platform: the Pit Wall theme is built on Ionic's
+    // Material Design mode, and iOS mode added "Back" labels, centred
+    // titles and iOS controls the theme doesn't style
+    IonicModule.forRoot({ mode: 'md' }),
     IonicStorageModule.forRoot(/* TODO: config */),
     BackendModule,
     ChampionshipModule,

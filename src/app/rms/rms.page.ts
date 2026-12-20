@@ -72,6 +72,11 @@ export class RmsPage implements OnDestroy, OnInit {
   legacyAndroid: Promise<boolean>;
 
   isBluetoothConnection: Observable<boolean>;
+
+  // browsers without Web Bluetooth or Web Serial (Safari, iPhones, Firefox)
+  // can't reach a Control Unit at all, only the demo
+  readonly noDeviceAccess = !this.app.isCordova()
+    && !(navigator as any).bluetooth && !(navigator as any).serial;
   isSerialConnection: Observable<boolean>;
 
   private results: LeaderboardItem[] = [];

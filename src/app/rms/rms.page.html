@@ -54,13 +54,17 @@
   <ng-template #nocu>
     <div class="ion-padding">
       <h1 translate>Welcome to Pit Wall!</h1>
-      <p translate>
+      <ng-container *ngIf="noDeviceAccess">
+        <p>{{'This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.' | translate}}</p>
+        <p>{{'To try Pit Wall with simulated cars, turn on the' | translate}} <a routerLink="/settings/connection">{{'Demo Control Unit' | translate}}</a> {{'and pick it from the menu.' | translate}}</p>
+      </ng-container>
+      <p *ngIf="!noDeviceAccess" translate>
         Please select a Control Unit device from the menu.
       </p>
-      <p *ngIf="!(isSerialConnection | async)" translate>
+      <p *ngIf="!noDeviceAccess && !(isSerialConnection | async)" translate>
         If no devices are listed, please make sure that Bluetooth is enabled.
       </p>
-      <p *ngIf="isBluetoothConnection | async">
+      <p *ngIf="!noDeviceAccess && (isBluetoothConnection | async)">
         {{'To connect a Control Unit via USB, please change the' | translate}} <a routerLink="/settings/connection">{{'Connection type' | translate}}</a>.
       </p>
     </div>

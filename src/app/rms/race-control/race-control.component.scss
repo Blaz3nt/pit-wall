@@ -150,7 +150,8 @@ button:disabled {
     }
 }
 
-@media (max-width: 420px) {
+/* phones held upright (up to ~430px, plus some margin): icons only */
+@media (max-width: 520px) {
     .control .text {
         display: none;
     }

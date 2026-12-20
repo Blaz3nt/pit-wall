@@ -200,6 +200,9 @@
 
   "Ghost car": "Samochód widmo",
   "Pace car": "Samochód bezpieczeństwa",
+  "This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.": "Ta przeglądarka nie może połączyć się z Control Unit. Użyj Chrome lub Edge na komputerze lub urządzeniu z Androidem albo aplikacji Pit Wall na Androida.",
+  "To try Pit Wall with simulated cars, turn on the": "Aby wypróbować Pit Wall z symulowanymi autami, włącz",
+  "and pick it from the menu.": "i wybierz ją w menu.",
   "notifications": {
     "locale": "pl-PL",
     "example": "To jest przykład syntezy mowy w języku polskim",

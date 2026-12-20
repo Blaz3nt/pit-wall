@@ -200,6 +200,9 @@
 
   "Ghost car": "Szellemautó",
   "Pace car": "Biztonsági autó",
+  "This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.": "Ez a böngésző nem tud csatlakozni a Control Unithoz. Használd a Chrome-ot vagy az Edge-et számítógépen vagy Android-eszközön, vagy a Pit Wall Android-alkalmazást.",
+  "To try Pit Wall with simulated cars, turn on the": "Ha szimulált autókkal szeretnéd kipróbálni a Pit Wallt, kapcsold be a",
+  "and pick it from the menu.": "opciót, és válaszd ki a menüben.",
   "notifications": {
     "locale": "hu-HU",
     "example": "Ez egy példa magyar beszédszintézisre",

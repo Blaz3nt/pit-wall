@@ -200,6 +200,9 @@
 
   "Ghost car": "Voiture fantôme",
   "Pace car": "Pace car",
+  "This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.": "Ce navigateur ne peut pas se connecter à une Control Unit. Utilisez Chrome ou Edge sur un ordinateur ou un appareil Android, ou l’application Android Pit Wall.",
+  "To try Pit Wall with simulated cars, turn on the": "Pour essayer Pit Wall avec des voitures simulées, activez la",
+  "and pick it from the menu.": "et choisissez-la dans le menu.",
   "notifications": {
     "locale": "fr-FR",
     "example": "Ceci est un exemple de synthèse vocale en français",

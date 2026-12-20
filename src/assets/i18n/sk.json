@@ -200,6 +200,9 @@
 
   "Ghost car": "Duchové auto",
   "Pace car": "Pace car",
+  "This browser cannot connect to a Control Unit. Use Chrome or Edge on a computer or Android device, or the Pit Wall Android app.": "Tento prehliadač sa nemôže pripojiť k Control Unit. Použi Chrome alebo Edge na počítači či zariadení s Androidom, alebo aplikáciu Pit Wall pre Android.",
+  "To try Pit Wall with simulated cars, turn on the": "Ak chceš Pit Wall vyskúšať so simulovanými autami, zapni",
+  "and pick it from the menu.": "a vyber ju v menu.",
   "notifications": {
     "locale": "sk-SK",
     "example": "Toto je príklad syntézy reči v slovenčine",
