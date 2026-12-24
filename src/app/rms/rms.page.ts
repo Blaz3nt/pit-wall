@@ -17,6 +17,7 @@ import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAler
 
 import { LeaderboardItem } from './leaderboard';
 import { FuelState, getDelta, getRemainingLaps, updateFuel } from './pitwall';
+import { DriversPage } from '../drivers';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
 
@@ -914,12 +915,22 @@ export class RmsPage implements OnDestroy, OnInit {
         canAddToChampionship: this.canAddToChampionship(),
         addToChampionship: () => this.addToChampionship(),
         canReport: this.results.some(item => item.laps > 0),
-        report: () => this.showReport()
+        report: () => this.showReport(),
+        drivers: () => this.showDrivers()
       }, 
       event: event
     }).then(menu => {
       menu.present();
     });
+  }
+
+  // the board takes names straight from the driver settings, so renaming a
+  // car here shows on the board at once and goes into the session record
+  showDrivers() {
+    return this.modalCtrl.create({
+      component: DriversPage,
+      componentProps: {modal: true}
+    }).then(modal => modal.present());
   }
 
   // see https://github.com/ngx-translate/core/issues/330

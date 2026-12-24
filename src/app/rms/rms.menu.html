@@ -11,6 +11,9 @@
   <ion-item>
     <ion-checkbox [(ngModel)]="speech" translate>Notifications</ion-checkbox>
   </ion-item>
+  <ion-item button *ngIf="mode == 'practice'" (click)="onDrivers()">
+    <ion-label><span translate>Drivers</span>&hellip;</ion-label>
+  </ion-item>
   <ion-item button [disabled]="!canReport" (click)="onReport()">
     <ion-label>{{'Session report' | translate}}</ion-label>
   </ion-item>

@@ -30,6 +30,8 @@ export class RmsMenu implements OnDestroy, OnInit  {
 
   @Input() report: () => void;
 
+  @Input() drivers: () => void;
+
   options = new Options();
 
   private subscription: Subscription;
@@ -130,6 +132,12 @@ export class RmsMenu implements OnDestroy, OnInit  {
   onReport() {
     this.dismiss().then(() => {
       this.report();
+    });
+  }
+
+  onDrivers() {
+    this.dismiss().then(() => {
+      this.drivers();
     });
   }
 

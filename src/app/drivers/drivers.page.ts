@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 
 import { ModalController } from '@ionic/angular';
 
@@ -19,6 +19,9 @@ import { ControlUnitButton } from '../carrera';
     standalone: false
 })
 export class DriversPage implements OnDestroy, OnInit {
+
+  // shown from the race screen, so names can change without ending the session
+  @Input() modal = false;
 
   drivers: Driver[];
 
@@ -56,6 +59,10 @@ export class DriversPage implements OnDestroy, OnInit {
     this.settings.setDrivers(this.drivers).catch(error => {
       this.logger.error('Error setting drivers', error);
     });
+  }
+
+  close() {
+    this.mc.dismiss();
   }
 
   getCode(name: string, id: number) {

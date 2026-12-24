@@ -1,7 +1,10 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/"></ion-back-button>
+      <ion-back-button *ngIf="!modal" defaultHref="/"></ion-back-button>
+      <ion-button *ngIf="modal" (click)="close()" [attr.aria-label]="'Close' | translate">
+        <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+      </ion-button>
     </ion-buttons>
     <ion-title>
       <span translate>Drivers</span>
