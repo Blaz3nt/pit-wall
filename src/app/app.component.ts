@@ -41,7 +41,7 @@ import {
 } from 'ionicons/icons';
 
 import { Subscription, firstValueFrom, from } from 'rxjs';
-import { first, mergeMap, timeout } from 'rxjs/operators';
+import { distinctUntilChanged, first, mergeMap, timeout } from 'rxjs/operators';
 
 import { AppSettings } from './app-settings';
 import { Backend } from './backend';
@@ -232,6 +232,15 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
             this.logger.info('New control unit state "' + state + '" for device "' + (cu.peripheral.address || cu.peripheral.name) + '"');
             this.showConnectionToast(state, cu.peripheral.name)
           });
+          // a record of the start lights and of every command sent, so that
+          // something stopping the cars can be traced from the log afterwards
+          this.stateSubscription.add(cu.getStart().pipe(distinctUntilChanged()).subscribe(start => {
+            this.logger.info('Start light ' + start);
+          }));
+          this.stateSubscription.add(cu.getSentData().subscribe(view => {
+            const bytes = Array.from(view.getUint8Array(0, view.byteLength));
+            this.logger.info('Sent to Control Unit: ' + bytes.map(b => b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : '\\x' + b.toString(16)).join(''));
+          }));
           this.cu.next(cu);
           cu.connect();
         }).catch(error => {

@@ -359,7 +359,7 @@ export class RmsPage implements OnDestroy, OnInit {
               const first = best[index] == Infinity;
               best[index] = time;
               if (!first && !(index == 0 && (trackRecord || personalBest))) {
-                events.push([index ? 'bests' + index : 'bestlap', curr.id]);
+                events.push(index ? ['bests' + index, curr.id] : ['bestlap', curr.id, {time}]);
               }
             }
           });
@@ -558,7 +558,7 @@ export class RmsPage implements OnDestroy, OnInit {
       }
       if (options.speech && notifications[event] && notifications[event].enabled) {
         let message = notifications[event].message || translations[event];
-        if (event == 'personalbest' && data?.time) {
+        if (['personalbest', 'bestlap', 'trackrecord'].includes(event) && data?.time) {
           // e.g. "5.432", read out with the decimal separator of the speech language
           message += ' ' + (data.time / 1000).toLocaleString(translations['locale'] || undefined, {
             minimumFractionDigits: 3, maximumFractionDigits: 3
@@ -589,10 +589,13 @@ export class RmsPage implements OnDestroy, OnInit {
     this.sessionSubscription.add(
       events.pipe(
         filter(([event]) => event == 'alldone'),
-        withLatestFrom(this.getRaceOptions(options.mode))
-      ).subscribe(([[,], options]) => {
-        if (options.stopfin) {
-          cu.toggleStart();  // TODO: read state?
+        withLatestFrom(this.getRaceOptions(options.mode), cu.getStart())
+      ).subscribe(([[,], options, start]) => {
+        // START turns the lights on and holds the cars, but only while the
+        // lights are off; pressed during the lights it starts the countdown
+        if (options.stopfin && start === 0) {
+          this.logger.info('Stopping the cars: everyone has finished');
+          cu.toggleStart();
         }
       })
     );
@@ -612,19 +615,21 @@ export class RmsPage implements OnDestroy, OnInit {
     );
 
     if (options.mode != 'practice') {
-      const start = cu.getStart();
-      firstValueFrom(start).then(value => {
+      // tied to this session, so a session that has been replaced stops
+      // waiting for the start lights instead of starting along with the next
+      this.sessionSubscription.add(cu.getStart().pipe(take(1)).subscribe(value => {
         if (value === 0) {
           cu.toggleStart();
         }
-        // wait until startlight goes off; TODO: subscribe/unsubscribe?
-        firstValueFrom(cu.getStart().pipe(pairwise(),filter(([prev, curr]) => {
-          return prev != 0 && curr == 0;
-        }))).then(() => {
-          this.logger.info('Start ' + options.mode + ' mode');
-          session.start();
-        });
-      });
+      }));
+      this.sessionSubscription.add(cu.getStart().pipe(
+        pairwise(),
+        filter(([prev, curr]) => prev != 0 && curr == 0),
+        take(1)
+      ).subscribe(() => {
+        this.logger.info('Start ' + options.mode + ' mode');
+        session.start();
+      }));
 
     }
 

@@ -83,7 +83,7 @@ export class Session {
       cu.getState().pipe(filter(state => state == 'connected'))
     ).pipe(tap(() => {
       cu.setMask(this.mask);
-    }));
+    }), share());  // one command per change, however many views watch the ranking
     // create monotonic timer
     type TimerType = [number, number, number];
     const timer = cu.getTimer().pipe(
