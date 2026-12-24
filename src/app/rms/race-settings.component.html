@@ -47,18 +47,6 @@
                    (ionChange)="onChangeLaps($event)">
         </ion-input>
       </ion-item>
-      <ion-item>
-        <ion-select formControlName="drivers"
-                    label="{{'Number of drivers' | translate}}"
-                    cancelText="{{'Cancel' | translate}}"
-                    okText="{{'OK' | translate}}">
-          <!-- ion-option seems to require translate attribute value; see
-               https://github.com/ionic-team/ionic/issues/8561#issuecomment-391079689
-            -->
-          <ion-select-option translate value="">Automatic</ion-select-option>
-          <ion-select-option *ngFor="let i of [1, 2, 3, 4, 5, 6]" [value]="i">{{i}}</ion-select-option>
-        </ion-select>
-      </ion-item>
       <ion-item *ngIf="mode == 'race'">
         <ion-select formControlName="grid" interface="popover"
                     label="{{'Starting grid' | translate}}">
@@ -107,10 +95,28 @@
   <ion-list *ngIf="driverList">
     <ion-list-header>
       <ion-label>{{"Who's driving" | translate}}</ion-label>
+      <ion-button [fill]="checking ? 'solid' : 'outline'" [disabled]="!canCheck" (click)="toggleCheck()">
+        <ion-icon slot="start" [name]="checking ? 'stop-sharp' : 'scan-sharp'"></ion-icon>
+        {{(checking ? 'Done' : 'Check cars') | translate}}
+      </ion-button>
     </ion-list-header>
-    <ion-item *ngFor="let car of cars; trackBy: trackCar">
+    <div class="check-cars" *ngIf="checking" role="status" aria-live="polite">
+      <ng-container *ngIf="lastSeen !== null; else waiting">
+        <span class="carno">{{'Car {{number}}' | translate:{number: lastSeen + 1} }}</span>
+        <span class="who">{{carName(lastSeen)}}</span>
+        <span class="hint" *ngIf="lastSeen < 6 && mode != 'practice' && !racing[lastSeen]">{{'Not ticked: this car cannot drive in this session.' | translate}}</span>
+      </ng-container>
+      <ng-template #waiting>
+        <span class="hint">{{'Pass each car over the start/finish line by hand. Its number and driver are shown and spoken, and you can change the driver below.' | translate}}</span>
+      </ng-template>
+    </div>
+    <ion-item *ngFor="let car of carList; trackBy: trackCar" [class.sitting-out]="!racing[car.id]"
+              [class.seen]="checking && seen.has(car.id)" [class.just-seen]="checking && lastSeen == car.id">
+      <ion-checkbox *ngIf="mode != 'practice'" slot="start" [checked]="racing[car.id]" (ionChange)="toggleCar(car.id, $event)"
+                    [attr.aria-label]="'Car {{number}}' | translate:{number: car.id + 1}"></ion-checkbox>
       <outline [color]="car.driver.color" slot="start">{{car.id + 1}}</outline>
-      <ion-select interface="popover"
+      <ion-icon *ngIf="checking && seen.has(car.id)" slot="end" name="checkmark-sharp" class="seen-mark" aria-hidden="true"></ion-icon>
+      <ion-select interface="popover" [disabled]="!racing[car.id]"
                   [value]="car.driver.name || ''"
                   (ionChange)="onChangeDriver(car.id, $event)"
                   [attr.aria-label]="'Driver {{number}}' | translate:{number: car.id + 1}">
@@ -120,7 +126,10 @@
       </ion-select>
     </ion-item>
     <ion-item lines="none">
-      <ion-note translate>Picking a driver who is already in another car swaps them.</ion-note>
+      <ion-note>
+        <ng-container *ngIf="mode != 'practice'">{{'Tick the cars taking part; the others cannot drive. Pick "Driver N" for a car with nobody named in it.' | translate}}</ng-container>
+        {{'Picking a driver who is already in another car swaps them.' | translate}}
+      </ion-note>
     </ion-item>
   </ion-list>
 </ion-content>

@@ -38,6 +38,9 @@ import {
   volumeHighSharp,
   volumeMuteSharp,
   warningSharp,
+  scanSharp,
+  stopSharp,
+  checkmarkSharp,
 } from 'ionicons/icons';
 
 import { Subscription, firstValueFrom, from } from 'rxjs';
@@ -115,6 +118,9 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
       volumeHighSharp,
       volumeMuteSharp,
       warningSharp,
+      scanSharp,
+      stopSharp,
+      checkmarkSharp,
     });
     if (window.screen) {
       this.orientationListener = () => {

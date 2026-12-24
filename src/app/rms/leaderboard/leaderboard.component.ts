@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, Input, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, HostBinding, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 
 import { IonModal, Platform } from '@ionic/angular';
 
@@ -135,6 +135,9 @@ export class LeaderboardComponent implements OnDestroy {
 
   @Input() pitwall: boolean;
 
+  // practice only: tapping a driver's name asks for a new one
+  @Output() rename = new EventEmitter<number>();
+
   @Input() set items(items: LeaderboardItem[]) {
     this._items = items;
     if (items) {
@@ -224,6 +227,15 @@ export class LeaderboardComponent implements OnDestroy {
       intlaps[id] = time;
     });
     return intlaps;
+  }
+
+  onRowClick(event: Event, item: LeaderboardItem) {
+    const target = event.target as Element;
+    if (this.mode == 'practice' && target?.closest?.('.name, .code')) {
+      this.rename.emit(item.id);
+    } else {
+      this.showDetails(item);
+    }
   }
 
   showDetails(item: LeaderboardItem) {

@@ -48,7 +48,7 @@
       </ol>
     </section>
     <leaderboard [mode]="mode" [items]="items | async" [pitlane]="pitlane | async" [fuelMode]="fuelMode | async" [sectors]="sectors | async"
-                 [pitwall]="pitwall | async">
+                 [pitwall]="pitwall | async" (rename)="renameDriver($event)">
     </leaderboard>
   </div>
   <ng-template #nocu>

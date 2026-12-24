@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 
 import { AbstractControl, AbstractControlOptions, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
@@ -6,12 +6,12 @@ import { IonInput, IonSelect, IonToggle, ModalController } from '@ionic/angular'
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { combineLatest, firstValueFrom } from 'rxjs';
+import { Subscription, combineLatest, firstValueFrom } from 'rxjs';
 
 import { AppSettings, Driver, RaceOptions, Tracks } from '../app-settings';
 import { getDriverCode } from '../drivers/driver-code';
 import { addTrack, getCurrentTrack } from '../tracks/tracks';
-import { I18nAlertService, LoggingService } from '../services';
+import { ControlUnitService, I18nAlertService, LoggingService, SpeechService } from '../services';
 
 const NEW_DRIVER = '__new_driver__';  // ion-select value for "New driver…"
 const NEW_TRACK = '__new_track__';  // ion-select value for "New track…"
@@ -90,7 +90,7 @@ function createRaceForm(fb: FormBuilder, params: Record<string, any>) {
     templateUrl: 'race-settings.component.html',
     standalone: false
 })
-export class RaceSettingsComponent implements AfterViewInit, OnInit {
+export class RaceSettingsComponent implements AfterViewInit, OnDestroy, OnInit {
 
   @Input() mode: 'practice' | 'qualifying' | 'race';
   @Input() laps: number;
@@ -99,6 +99,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
   @Input() slotmode: boolean;
   @Input() stopfin: boolean;
   @Input() drivers: number;
+  @Input() cars: number[];
   @Input() auto: boolean;
   @Input() pace: boolean;
   @Input() grid: '' | 'qualifying' | 'reverse';
@@ -115,6 +116,16 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
 
   readonly newDriver = NEW_DRIVER;
   readonly newTrack = NEW_TRACK;
+
+  // checking cars: pass each car over a sensor by hand to see its number
+  checking = false;
+  seen = new Set<number>();
+  lastSeen: number = null;
+  private checkSubscription: Subscription;
+  private lastSeenAt = new Map<number, number>();
+
+  // which of cars 1-6 take part (qualifying and race)
+  racing: boolean[] = [];
 
   // who's driving which car; null until loaded
   driverList: Driver[] = null;
@@ -135,8 +146,77 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     private settings: AppSettings,
     private alert: I18nAlertService,
     private logger: LoggingService,
-    private translate: TranslateService)
+    private translate: TranslateService,
+    private cu: ControlUnitService,
+    private speech: SpeechService,
+    private ref: ChangeDetectorRef)
   {}
+
+  ngOnDestroy() {
+    this.stopCheck();
+  }
+
+  get canCheck() {
+    return !!this.cu.value;
+  }
+
+  toggleCheck() {
+    if (this.checking) {
+      this.stopCheck();
+    } else {
+      this.startCheck();
+    }
+  }
+
+  private startCheck() {
+    const cu = this.cu.value;
+    if (!cu) {
+      return;
+    }
+    this.checking = true;
+    this.seen = new Set();
+    this.lastSeen = null;
+    this.lastSeenAt.clear();
+    this.checkSubscription = cu.getTimer().subscribe(([id]) => {
+      // one call per pass: a car over the line can trigger more than one reading
+      const now = Date.now();
+      if (now - (this.lastSeenAt.get(id) ?? -Infinity) < 1500) {
+        return;
+      }
+      this.lastSeenAt.set(id, now);
+      this.seen.add(id);
+      this.lastSeen = id;
+      this.ref.detectChanges();
+      this.announce(id);
+    });
+  }
+
+  private stopCheck() {
+    this.checking = false;
+    this.lastSeen = null;
+    if (this.checkSubscription) {
+      this.checkSubscription.unsubscribe();
+      this.checkSubscription = null;
+    }
+  }
+
+  // the name shown and spoken for a car
+  carName(id: number) {
+    const name = this.driverList?.[id]?.name;
+    if (name) {
+      return name;
+    } else if (id == 6) {
+      return this.translate.instant('Ghost car');
+    } else if (id == 7) {
+      return this.translate.instant('Pace car');
+    }
+    return this.translate.instant('Driver {{number}}', {number: id + 1});
+  }
+
+  private announce(id: number) {
+    const text = this.translate.instant('Car {{number}}', {number: id + 1}) + ', ' + this.carName(id);
+    this.speech.speak(text);
+  }
 
   ngOnInit() {
     if (this.mode == 'race') {
@@ -146,6 +226,9 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       this.form = this.fb.group({drivers: new FormControl('')});
     } else {
       this.form = createQualifyingForm(this.fb, this);
+    }
+    for (let id = 0; id < MAX_DRIVERS; ++id) {
+      this.racing[id] = this.cars?.length ? this.cars.includes(id) : !this.drivers || id < this.drivers;
     }
     this.loadDrivers().catch(error => {
       this.logger.error('Error loading drivers', error);
@@ -194,9 +277,17 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
     });
   }
 
-  get cars() {
-    const n = parseInt(this.form.get('drivers').value) || MAX_DRIVERS;
-    return this.driverList ? this.driverList.slice(0, n).map((driver, id) => ({driver, id})) : [];
+  get carList() {
+    return this.driverList ? this.driverList.slice(0, MAX_DRIVERS).map((driver, id) => ({driver, id})) : [];
+  }
+
+  toggleCar(id: number, event) {
+    const checked = !!event.detail.checked;
+    if (!checked && this.racing.filter(r => r).length <= 1) {
+      event.target.checked = true;  // at least one car takes part
+      return;
+    }
+    this.racing[id] = checked;
   }
 
   trackCar(_: number, car: {id: number}) {
@@ -377,7 +468,9 @@ export class RaceSettingsComponent implements AfterViewInit, OnInit {
       laps: parseInt(options.laps || '0'),
       time: parseTime(options.time || '0:00'),
       pause: options.pause,
-      drivers: options.drivers ? parseInt(options.drivers) : undefined,
+      // all six ticked: automatic, cars show up as they cross the line
+      drivers: undefined,
+      cars: this.racing.every(r => r) ? undefined : this.racing.map((r, id) => r ? id : -1).filter(id => id >= 0),
       auto: options.auto,
       pace: options.pace,
       slotmode: options.slotmode,

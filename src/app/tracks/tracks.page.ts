@@ -72,6 +72,11 @@ export class TracksPage implements OnDestroy, OnInit {
           });
         }
       }, {
+        text: 'Minimum lap time',
+        handler: () => {
+          this.promptMinLapTime(track);
+        }
+      }, {
         text: 'Clear record',
         handler: () => {
           this.save(updateTrack(this.tracks, track.id, {record: undefined, records: undefined}));
@@ -83,6 +88,30 @@ export class TracksPage implements OnDestroy, OnInit {
       }, {
         text: 'Cancel',
         role: 'cancel'
+      }]
+    });
+  }
+
+  // laps quicker than this (a car pushed past the line by hand) aren't counted
+  private promptMinLapTime(track: Track) {
+    this.alert.show({
+      header: 'Minimum lap time',
+      message: 'Laps quicker than this, e.g. a car pushed past the line by hand, are not counted. Seconds; leave empty for none.',
+      inputs: [{
+        name: 'seconds', type: 'number', min: 0, max: 600,
+        value: track.minLapTime ? (track.minLapTime / 1000).toString() : '',
+        placeholder: track.record ? (track.record.time * 0.8 / 1000).toFixed(1) : '4.0'
+      }],
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'OK',
+        handler: data => {
+          const seconds = parseFloat(String(data?.seconds ?? '').replace(',', '.'));
+          const ms = isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : undefined;
+          this.save(updateTrack(this.tracks, track.id, {minLapTime: ms}));
+        }
       }]
     });
   }

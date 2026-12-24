@@ -68,6 +68,9 @@ export class Session {
   timer: Observable<number>;
   started = false;
   stopped = false;
+  // the track's minimum lap time: a quicker lap (a car pushed past the line
+  // by hand) isn't counted, and the next real lap is timed from the last one
+  lapMinimum = 0;
 
   private mask: number;
   private active = 0;
@@ -104,7 +107,14 @@ export class Session {
     const pit = cu.getPit();
 
     this.mask = (options.auto ? 0 : 1 << 6) | (options.pace ? 0 : 1 << 7);
-    if (options.drivers) {
+    if (options.cars?.length) {
+      for (let id = 0; id < 6; ++id) {
+        if (!options.cars.includes(id)) {
+          this.mask |= (1 << id);
+        }
+      }
+      this.grid = this.createGrid(timer, fuel, pit, ~this.mask & 0xff);
+    } else if (options.drivers) {
       this.mask |= createMask(options.drivers, 6);
       this.grid = this.createGrid(timer, fuel, pit, ~this.mask & 0xff);
     } else {
@@ -246,7 +256,8 @@ export class Session {
 
       const times = group.pipe(scan(([times, last, best, finished]: TimeInfo, [id, time, sensor]: [number, number, number]) => {
         const tail = times[times.length - 1] || [];
-        if (sensor && time > (tail.length >= sensor ? tail[sensor - 1] : -Infinity) + this.options.minLapTime) {
+        const minimum = sensor === 1 ? Math.max(this.options.minLapTime, this.lapMinimum || 0) : this.options.minLapTime;
+        if (sensor && time > (tail.length >= sensor ? tail[sensor - 1] : -Infinity) + minimum) {
           if (sensor === 1) {
             times.push([time]);
             last[0] = time - tail[0];

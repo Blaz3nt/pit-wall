@@ -48,6 +48,32 @@ export function getLapTimes(result: SessionResult): number[] {
   return laps;
 }
 
+// A lap whose time was deleted, e.g. a car pushed past the line by hand. It
+// still counts as a lap, but its time doesn't count for bests or records.
+export function isDeletedLap(result: SessionResult, lap: number) {
+  return !!result.deleted?.includes(lap);
+}
+
+// The best lap and best sectors from the laps whose times still count, in the
+// same form as SessionResult.best.
+export function getBestTimes(result: SessionResult): number[] {
+  const laps = getLapTimes(result);
+  const sectors = getSectorTimes(result);
+  const best: number[] = [];
+  laps.forEach((time, i) => {
+    if (isDeletedLap(result, i + 1)) {
+      return;
+    }
+    best[0] = Math.min(time, best[0] ?? Infinity);
+    sectors[i].forEach((t, k) => {
+      if (t != null && t > 0) {
+        best[k + 1] = Math.min(t, best[k + 1] ?? Infinity);
+      }
+    });
+  });
+  return Array.from({length: Math.max(best.length, result.best.length)}, (_, k) => best[k]);
+}
+
 // Sector times per lap; empty rows when no sector sensors were used.
 export function getSectorTimes(result: SessionResult): number[][] {
   const sectors = [];
@@ -99,14 +125,17 @@ export function isCleanLap(time: number, lap: number, result: SessionResult, typ
 }
 
 export function getLapStats(result: SessionResult): LapStats {
-  const laps = getLapTimes(result);
+  const all = getLapTimes(result);
+  // deleted lap times still count as laps, but not as times
+  const timed = all.map((time, i) => ({lap: i + 1, time})).filter(t => !isDeletedLap(result, t.lap));
+  const laps = timed.map(t => t.time);
   const typical = median(laps);
-  const clean = laps.filter((time, i) => isCleanLap(time, i + 1, result, typical));
+  const clean = timed.filter(t => isCleanLap(t.time, t.lap, result, typical)).map(t => t.time);
   const stats: LapStats = {
-    laps: laps.length,
+    laps: all.length,
     clean: clean.length,
     bestSectors: [],
-    top: laps.map((time, i) => ({lap: i + 1, time})).sort((a, b) => a.time - b.time).slice(0, 5)
+    top: [...timed].sort((a, b) => a.time - b.time).slice(0, 5)
   };
   if (laps.length) {
     stats.best = Math.min(...laps);
@@ -121,7 +150,7 @@ export function getLapStats(result: SessionResult): LapStats {
       stats.consistency = Math.sqrt(variance);
     }
   }
-  const sectors = getSectorTimes(result);
+  const sectors = getSectorTimes(result).filter((_, i) => !isDeletedLap(result, i + 1));
   const n = Math.max(0, ...sectors.map(s => s.length));
   for (let k = 0; k < n; ++k) {
     const values = sectors.map(s => s[k]).filter(v => v != null && v > 0);

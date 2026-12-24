@@ -151,10 +151,17 @@
       </div>
       <div class="toplaps">
         <span class="ol-label">{{'Fastest laps' | translate}}</span>
-        <span class="lap" *ngFor="let t of selected.stats.top; index as i">
+        <button type="button" class="lap" *ngFor="let t of selected.stats.top; index as i" (click)="onLap(selected, t.lap)">
           <small>{{'Lap' | translate}} {{t.lap}}</small> <b class="ol-num">{{t.time | time:'s.sss'}}</b>
-        </span>
+        </button>
       </div>
+      <div class="toplaps deleted" *ngIf="selected.result.deleted?.length">
+        <span class="ol-label">{{'Deleted lap times' | translate}}</span>
+        <button type="button" class="lap" *ngFor="let lap of selected.result.deleted" (click)="onLap(selected, lap)">
+          <small>{{'Lap' | translate}} {{lap}}</small> <b class="ol-num">{{selected.lapTimes[lap - 1] | time:'s.sss'}}</b>
+        </button>
+      </div>
+      <p class="note">{{'Tap a lap time to delete it, e.g. when a car was pushed past the line by hand.' | translate}}</p>
     </section>
 
     <!-- charts -->
@@ -205,13 +212,13 @@
           <tbody>
             <tr *ngFor="let lap of lapRows">
               <td class="num lapno">{{lap}}</td>
-              <td class="num" *ngFor="let d of drivers; trackBy: trackDriver" [ngClass]="lapClass(d, lap)">
+              <td class="num" *ngFor="let d of drivers; trackBy: trackDriver" [ngClass]="lapClass(d, lap)" (click)="onLap(d, lap)">
                 {{d.lapTimes[lap - 1] | time:'s.sss'}}<span class="pitmark" *ngIf="d.pitLaps.includes(lap)">P</span>
               </td>
             </tr>
           </tbody>
         </table>
-        <p class="note" translate>Purple: fastest lap of the session. Green: driver's best lap. P: pit stop.</p>
+        <p class="note">{{"Purple: fastest lap of the session. Green: driver's best lap. P: pit stop." | translate}} {{'Tap a lap time to delete it, e.g. when a car was pushed past the line by hand.' | translate}}</p>
       </div>
     </section>
   </div>

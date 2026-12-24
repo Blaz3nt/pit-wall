@@ -223,3 +223,20 @@ export function getProfiles(history: History, tracks: Tracks, championships: Cha
       (b.sessions - a.sessions) || a.name.localeCompare(b.name);
   });
 }
+
+// Renames a driver in every saved session; renaming to someone who already
+// has a profile merges the two. With no name, the driver's laps stay in the
+// sessions but no longer belong to anyone, which removes the profile.
+export function renameProfile(history: History, key: string, name?: string): History {
+  name = (name || '').trim() || undefined;
+  return Object.assign(new History(), history, {
+    sessions: history.sessions.map(session => {
+      if (!session.results.some(r => profileKey(r.name) == key)) {
+        return session;
+      }
+      return Object.assign({}, session, {
+        results: session.results.map(r => profileKey(r.name) == key ? Object.assign({}, r, {name, code: name ? r.code : undefined}) : r)
+      });
+    })
+  });
+}

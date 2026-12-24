@@ -1,4 +1,5 @@
-import { Track, TrackRecord, Tracks } from '../app-settings';
+import { History, SessionMode, Track, TrackRecord, Tracks } from '../app-settings';
+import { getLapStats } from '../history/history';
 
 export function createTrackId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -56,4 +57,47 @@ export function setTrackRecord(tracks: Tracks, id: string, record: TrackRecord):
     changes.records = Object.assign({}, track.records, {[record.mode]: record});
   }
   return Object.keys(changes).length ? updateTrack(tracks, id, changes) : null;
+}
+
+// The fastest lap of each session type on a track among the saved sessions,
+// counting only driven cars and lap times that weren't deleted.
+export function getHistoryRecords(history: History, trackId: string): {[mode: string]: TrackRecord} {
+  const records: {[mode: string]: TrackRecord} = {};
+  for (const session of history.sessions.filter(s => s.track == trackId)) {
+    for (const r of session.results.filter(r => r.id < 6)) {
+      const best = getLapStats(r).best;
+      if (best && (!records[session.mode] || best < records[session.mode].time)) {
+        records[session.mode] = {time: best, name: r.name, car: r.id, date: session.date, mode: session.mode};
+      }
+    }
+  }
+  return records;
+}
+
+function isLap(record: TrackRecord, time: number, car: number) {
+  return !!record && record.time == time && record.car == car;
+}
+
+// After a lap time was deleted: if it was the track record, or the record for
+// its session type, the next fastest saved lap takes its place. Records set in
+// sessions that are no longer saved can't be recovered. Returns the updated
+// tracks, or null if the lap held no record.
+export function removeRecordLap(tracks: Tracks, history: History, trackId: string, mode: SessionMode, time: number, car: number): Tracks {
+  const track = tracks.tracks.find(t => t.id == trackId);
+  if (!track) {
+    return null;
+  }
+  const saved = getHistoryRecords(history, trackId);
+  const changes: Partial<Track> = {};
+  if (isLap(getModeRecord(track, mode), time, car)) {
+    changes.records = Object.assign({}, track.records, {[mode]: saved[mode]});
+  }
+  if (isLap(track.record, time, car)) {
+    const candidates = [...Object.values(changes.records || track.records || {}), ...Object.values(saved)].filter(r => !!r);
+    changes.record = candidates.reduce((a, b) => !a || b.time < a.time ? b : a, undefined);
+  }
+  if (!Object.keys(changes).length) {
+    return null;
+  }
+  return updateTrack(tracks, trackId, changes);
 }

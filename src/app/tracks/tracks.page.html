@@ -57,6 +57,7 @@
           <ng-template #none><small>&ndash;</small></ng-template>
         </span>
       </div>
+      <p class="minlap" *ngIf="track.minLapTime">{{'Minimum lap time' | translate}} <b class="ol-num">{{track.minLapTime | time:'s.sss'}}</b></p>
     </div>
 
     <p *ngIf="tracks.tracks.length && !tracks.current" class="hint" translate>

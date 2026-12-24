@@ -11,13 +11,13 @@ import { debounceTime, distinctUntilChanged, filter, map, mergeMap, pairwise, sh
 import { AppSettings, Driver, Options, RaceOptions, SessionRecord, Track, TrackRecord } from '../app-settings';
 import { ControlUnit, ControlUnitMode, decodeMode } from '../carrera';
 import { addChampionship, addRound, createRound, getCurrentChampionship } from '../championship/championship';
-import { createSessionId, findQualifying, saveSession } from '../history/history';
+import { createSessionId, findQualifying, getBestTimes, saveSession } from '../history/history';
 import { getCurrentTrack, getModeRecord, setTrackRecord } from '../tracks/tracks';
 import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
 import { FuelState, getDelta, getRemainingLaps, updateFuel } from './pitwall';
-import { DriversPage } from '../drivers';
+import { DriversPage, getDriverCode } from '../drivers';
 import { RmsMenu } from './rms.menu';
 import { Session } from './session';
 
@@ -86,6 +86,8 @@ export class RmsPage implements OnDestroy, OnInit {
   private track: Track = null;  // current track, if any
   private trackBest = Infinity;  // current track's record lap time
   private modeBest = Infinity;  // current track's record for this session type
+  private savedBest = Infinity;  // the record as last saved, to tell when it was cleared
+  private savedModeBest = Infinity;
   private trackSave = Promise.resolve();
 
   // personal bests: earlier sessions, and each driver's best lap on the current
@@ -203,15 +205,37 @@ export class RmsPage implements OnDestroy, OnInit {
       const track = getCurrentTrack(tracks) || null;
       const saved = track?.record?.time ?? Infinity;
       const savedMode = getModeRecord(track, this.mode)?.time ?? Infinity;
-      if (track && this.track && track.id == this.track.id && saved != Infinity) {
-        // keep a faster lap from this session that may not have been saved yet
+      const sameTrack = track && this.track && track.id == this.track.id;
+      // a record that got slower was cleared or deleted, so start from it;
+      // otherwise keep a faster lap from this session not saved yet
+      if (sameTrack && saved != Infinity && saved >= this.savedBest) {
         this.trackBest = Math.min(this.trackBest, saved);
-        this.modeBest = Math.min(this.modeBest, savedMode);
       } else {
         this.trackBest = saved;
+      }
+      if (sameTrack && savedMode != Infinity && savedMode >= this.savedModeBest) {
+        this.modeBest = Math.min(this.modeBest, savedMode);
+      } else {
         this.modeBest = savedMode;
       }
+      this.savedBest = saved;
+      this.savedModeBest = savedMode;
       this.track = track;
+      if (this.session) {
+        this.session.lapMinimum = track?.minLapTime || 0;
+      }
+    }));
+    // a lap time deleted in a session report: personal bests start over from
+    // what's left, so a deleted lap no longer sets the time to beat
+    this.subscription.add(this.settings.getHistory().pipe(
+      map(history => history.sessions.reduce((n, s) => n + s.results.reduce((m, r) => m + (r.deleted?.length || 0), 0), 0)),
+      distinctUntilChanged(),
+      skipWhile(() => !this.pbSessions)
+    ).subscribe(() => {
+      firstValueFrom(this.settings.getHistory()).then(history => {
+        this.pbSessions = history.sessions || [];
+        this.pbBest.clear();
+      });
     }));
   }
 
@@ -261,6 +285,7 @@ export class RmsPage implements OnDestroy, OnInit {
   startSession(cu: ControlUnit, options: RaceOptions) {
     this.saveSession();  // the session being replaced, if any laps were driven
     const session = new Session(cu, options);
+    session.lapMinimum = this.track?.minLapTime || 0;
     this.results = [];
     this.sessionId = createSessionId();
     this.sessionDate = Date.now();
@@ -690,6 +715,15 @@ export class RmsPage implements OnDestroy, OnInit {
     }
     this.historySave = this.historySave.then(async () => {
       const history = await firstValueFrom(this.settings.getHistory());
+      // keep lap times deleted in the report while the session was running
+      const saved = history.sessions.find(s => s.id == record.id);
+      for (const r of record.results) {
+        const deleted = saved?.results.find(x => x.id == r.id)?.deleted;
+        if (deleted?.length) {
+          r.deleted = [...deleted];
+          r.best = getBestTimes(r);
+        }
+      }
       await this.settings.setHistory(saveSession(history, record));
     }).catch(error => {
       this.logger.error('Error saving session', error);
@@ -743,13 +777,14 @@ export class RmsPage implements OnDestroy, OnInit {
     if (!qualifying) {
       return;
     }
-    const n = options.drivers || 6;
+    // the cars taking part: picked in the race setup, or the first n
+    const inRace = (id: number) => options.cars?.length ? options.cars.includes(id) : id < (options.drivers || 6);
     const order: number[] = [];
     const classified = qualifying.results.filter(r => r.id < 6 && r.laps > 0);
     for (const result of classified) {
       const key = (result.name || '').trim().toLowerCase();
-      let id = key ? drivers.findIndex((d, i) => i < n && (d.name || '').trim().toLowerCase() == key) : -1;
-      if (id < 0 && !key && result.id < n) {
+      let id = key ? drivers.findIndex((d, i) => inRace(i) && (d.name || '').trim().toLowerCase() == key) : -1;
+      if (id < 0 && !key && inRace(result.id)) {
         id = result.id;  // unnamed driver: same car
       }
       if (id >= 0 && !order.includes(id)) {
@@ -760,8 +795,8 @@ export class RmsPage implements OnDestroy, OnInit {
       order.reverse();
     }
     // anyone who didn't set a time in qualifying starts from the back
-    for (let id = 0; id < n; ++id) {
-      if (!order.includes(id) && (drivers[id]?.name || options.drivers)) {
+    for (let id = 0; id < 6; ++id) {
+      if (inRace(id) && !order.includes(id) && (drivers[id]?.name || options.drivers || options.cars?.length)) {
         order.push(id);
       }
     }
@@ -922,6 +957,100 @@ export class RmsPage implements OnDestroy, OnInit {
     }).then(menu => {
       menu.present();
     });
+  }
+
+  // tapping a name on the board in practice: pick a driver Pit Wall already
+  // knows (from the driver list and past sessions), or type a new one
+  async renameDriver(id: number) {
+    const [drivers, history] = await Promise.all([
+      firstValueFrom(this.settings.getDrivers()),
+      firstValueFrom(this.settings.getHistory())
+    ]);
+    const known = new Map<string, string>();
+    for (const session of history.sessions) {
+      for (const r of session.results) {
+        if (r.name?.trim()) {
+          known.set(r.name.trim().toLowerCase(), r.name.trim());  // latest spelling wins
+        }
+      }
+    }
+    for (const d of drivers) {
+      if (d?.name?.trim()) {
+        known.set(d.name.trim().toLowerCase(), d.name.trim());
+      }
+    }
+    const current = (drivers[id]?.name || '').trim();
+    const names = [...known.values()].sort((a, b) => a.localeCompare(b));
+    if (!names.length) {
+      return this.typeDriverName(id, current);
+    }
+    const unnamed = await firstValueFrom(this.translate.get('Driver {{number}}', {number: id + 1}));
+    const car = await firstValueFrom(this.translate.get('Car {{number}}', {number: id + 1}));
+    this.alert.show({
+      header: car,
+      inputs: [...names.map(name => ({
+        type: 'radio' as const, label: name, value: name, checked: name.toLowerCase() == current.toLowerCase()
+      })), {
+        type: 'radio' as const, label: unnamed, value: '', checked: !current
+      }],
+      buttons: [{
+        text: 'New driver',
+        handler: () => {
+          this.typeDriverName(id, '');
+        }
+      }, {
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'OK',
+        handler: (name: string) => {
+          this.setDriverName(id, name || '');
+        }
+      }]
+    });
+  }
+
+  private async typeDriverName(id: number, value: string) {
+    const placeholder = await firstValueFrom(this.translate.get('Driver {{number}}', {number: id + 1}));
+    this.alert.show({
+      header: 'New driver',
+      message: 'Car {{number}}',
+      messageParams: {number: id + 1},
+      inputs: [{name: 'name', type: 'text', value: value, placeholder: placeholder}],
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: 'OK',
+        handler: data => {
+          this.setDriverName(id, data?.name || '');
+        }
+      }]
+    });
+  }
+
+  // a driver already in another car swaps places with this car's driver, so
+  // no two cars share a name (personal bests go by name)
+  private async setDriverName(id: number, name: string) {
+    name = name.trim();
+    const drivers = (await firstValueFrom(this.settings.getDrivers())).map(d => Object.assign({}, d));
+    while (drivers.length <= id) {
+      drivers.push(<Driver>{});
+    }
+    const previous = drivers[id].name;
+    const other = name ? drivers.findIndex((d, i) => i != id && (d.name || '').trim().toLowerCase() == name.toLowerCase()) : -1;
+    drivers[id].name = name || undefined;
+    if (other >= 0) {
+      drivers[other].name = previous || undefined;
+    }
+    for (const i of other >= 0 ? [id, other] : [id]) {
+      drivers[i].code = drivers[i].name ? getDriverCode(drivers[i].name, drivers.filter((_, j) => j != i).map(d => d.code)) : undefined;
+    }
+    try {
+      await this.settings.setDrivers(drivers);
+    } catch (error) {
+      this.logger.error('Error setting drivers', error);
+    }
   }
 
   // the board takes names straight from the driver settings, so renaming a

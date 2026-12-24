@@ -141,4 +141,14 @@
     color: var(--ol-muted);
     font-size: 17px;
   }
+
+  .minlap {
+    margin: 0;
+    color: var(--ol-muted);
+    font-size: 14px;
+    b {
+      color: var(--ol-text);
+      margin-left: 4px;
+    }
+  }
 }

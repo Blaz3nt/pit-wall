@@ -204,6 +204,15 @@ leaderboard-item.row:active {
     text-transform: uppercase;
 }
 
+/* in practice the name can be tapped to rename the driver */
+:host(leaderboard-item.renamable) .name,
+:host(leaderboard-item.renamable) .code {
+    cursor: pointer;
+    text-decoration: underline dotted var(--ol-muted);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.1em;
+}
+
 .time {
     text-align: right;
     width: 5.4em;

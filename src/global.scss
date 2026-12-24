@@ -545,3 +545,45 @@ ion-content::part(scroll) {
   padding-left: var(--ion-safe-area-left);
   padding-right: var(--ion-safe-area-right);
 }
+
+/* race setup: a car that isn't taking part */
+ion-item.sitting-out outline {
+  opacity: 0.35;
+}
+
+/* race setup: checking which number each car has */
+.check-cars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 16px 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--ol-accent);
+  border-radius: var(--ol-radius);
+  background: var(--ol-panel);
+  .carno {
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 28px;
+    text-transform: uppercase;
+  }
+  .who {
+    font-family: var(--ol-font-display);
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--ol-accent-text);
+    text-transform: uppercase;
+  }
+  .hint {
+    flex-basis: 100%;
+    color: var(--ol-muted);
+    font-size: 14px;
+  }
+}
+ion-item.just-seen {
+  --background: var(--ol-panel-hi);
+}
+ion-item .seen-mark {
+  color: var(--ol-green);
+}

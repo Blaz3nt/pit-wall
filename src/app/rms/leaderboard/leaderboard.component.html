@@ -1,7 +1,8 @@
 <leaderboard-head class="row" [fields]="fields" [pos]="true"></leaderboard-head>
 <leaderboard-item class="row" *ngFor="let item of items; odd as isOddRow;"
-                  (click)="showDetails(item)"
+                  (click)="onRowClick($event, item)"
                   [ngClass]="isOddRow ? 'odd' : 'even'"
+                  [class.renamable]="mode == 'practice'"
                   [fields]="fields" [item]="item" [ranked]="ranked" [best]="best">
 </leaderboard-item>
 <div class="pitwall-key" *ngIf="pitwall">

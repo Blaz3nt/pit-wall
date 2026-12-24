@@ -302,6 +302,13 @@
     td.pit {
       color: var(--ol-amber);
     }
+    td:not(.lapno) {
+      cursor: pointer;
+    }
+    td.deleted {
+      color: var(--ol-muted);
+      text-decoration: line-through;
+    }
     .lapno {
       color: var(--ol-muted);
     }
@@ -382,6 +389,22 @@
   }
 
   .toplaps small {
+    color: var(--ol-muted);
+  }
+  .toplaps button.lap {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 1px dotted var(--ol-muted);
+    padding: 2px 0;
+    cursor: pointer;
+    small {
+      margin-right: 4px;
+    }
+  }
+  .toplaps.deleted b {
+    text-decoration: line-through;
     color: var(--ol-muted);
   }
 }

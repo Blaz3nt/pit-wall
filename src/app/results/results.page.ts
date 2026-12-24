@@ -3,11 +3,12 @@ import { ActivatedRoute } from '@angular/router';
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, firstValueFrom } from 'rxjs';
 
 import { AppSettings, Driver, History, SessionRecord, SessionResult } from '../app-settings';
-import { getModeName, findSession, getGapsByLap, getLapStats, getLapTimes, getPositionsByLap, getRaceTime, getSectorTimes, LapStats } from '../history/history';
-import { AppService, I18nToastService, LoggingService } from '../services';
+import { getBestTimes, getModeName, findSession, getGapsByLap, getLapStats, getLapTimes, getPositionsByLap, getRaceTime, getSectorTimes, isDeletedLap, LapStats, saveSession } from '../history/history';
+import { AppService, I18nAlertService, I18nToastService, LoggingService } from '../services';
+import { removeRecordLap, setTrackRecord } from '../tracks/tracks';
 
 import { ChartSeries } from './line-chart.component';
 
@@ -92,6 +93,7 @@ export class ResultsPage implements OnDestroy, OnInit {
     private translate: TranslateService,
     private app: AppService,
     private toast: I18nToastService,
+    private alert: I18nAlertService,
     private logger: LoggingService)
   {}
 
@@ -313,8 +315,77 @@ export class ResultsPage implements OnDestroy, OnInit {
     return {
       allbest: time !== undefined && time == this.sessionBest[0],
       best: time !== undefined && time == d.stats.best,
-      pit: d.pitLaps.includes(lap)
+      pit: d.pitLaps.includes(lap),
+      deleted: isDeletedLap(d.result, lap)
     };
+  }
+
+  isDeleted(d: DriverReport, lap: number) {
+    return isDeletedLap(d.result, lap);
+  }
+
+  // a lap time can be deleted, e.g. when a car was pushed past the line by
+  // hand: the lap still counts, but its time no longer counts for bests,
+  // personal bests or records
+  onLap(d: DriverReport, lap: number) {
+    const time = d.lapTimes[lap - 1];
+    if (time === undefined) {
+      return;
+    }
+    const deleted = this.isDeleted(d, lap);
+    this.alert.show({
+      header: deleted ? 'Restore lap time?' : 'Delete lap time?',
+      message: deleted ? '{{name}}, lap {{lap}}: {{time}}'
+        : '{{name}}, lap {{lap}}: {{time}}. The lap still counts, but its time no longer counts for bests, personal bests or records.',
+      messageParams: {name: d.name, lap: lap, time: (time / 1000).toFixed(3)},
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel'
+      }, {
+        text: deleted ? 'Restore' : 'Delete',
+        role: deleted ? undefined : 'destructive',
+        handler: () => {
+          this.setLapDeleted(d, lap, !deleted).catch(error => {
+            this.logger.error('Error changing lap time', error);
+          });
+        }
+      }]
+    });
+  }
+
+  private async setLapDeleted(d: DriverReport, lap: number, deleted: boolean) {
+    const history = await firstValueFrom(this.settings.getHistory());
+    const record = history.sessions.find(s => s.id == this.record?.id);
+    const result = record?.results.find(r => r.id == d.result.id);
+    if (!result) {
+      return;
+    }
+    const laps = new Set(result.deleted || []);
+    if (deleted) {
+      laps.add(lap);
+    } else {
+      laps.delete(lap);
+    }
+    const updated: SessionResult = Object.assign({}, result, {
+      deleted: laps.size ? [...laps].sort((a, b) => a - b) : undefined
+    });
+    updated.best = getBestTimes(updated);
+    const updatedHistory = saveSession(history, Object.assign({}, record, {
+      results: record.results.map(r => r === result ? updated : r)
+    }));
+    await this.settings.setHistory(updatedHistory);
+    this.logger.info((deleted ? 'Deleted' : 'Restored') + ' lap ' + lap + ' of car ' + (result.id + 1) + ' in session ' + record.id);
+    // the track record may have been that lap, or may be that lap again
+    if (record.track && result.id < 6) {
+      const tracks = await firstValueFrom(this.settings.getTracks());
+      const time = getLapTimes(result)[lap - 1];
+      const changed = deleted
+        ? removeRecordLap(tracks, updatedHistory, record.track, record.mode, time, result.id)
+        : setTrackRecord(tracks, record.track, {time, name: result.name, car: result.id, date: record.date, mode: record.mode});
+      if (changed) {
+        await this.settings.setTracks(changed);
+      }
+    }
   }
 
   pitFastest(d: DriverReport) {

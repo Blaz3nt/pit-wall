@@ -124,6 +124,7 @@ export class RaceOptions {
   slotmode = false;
   stopfin = false;
   drivers?: number;
+  cars?: number[];  // the cars (0-5) taking part, if not all; the others can't drive
   auto = false;
   pace = false;
   minLapTime = 500;  // FIXME: Configurable?
@@ -191,6 +192,7 @@ export interface Track {
   name: string;
   record?: TrackRecord;  // fastest lap in any session
   records?: {[mode: string]: TrackRecord};  // fastest lap per session type
+  minLapTime?: number;  // milliseconds; quicker laps (a car pushed past the line by hand) don't count
 }
 
 export class Tracks {
@@ -216,6 +218,7 @@ export interface SessionResult {
   pitTimes?: number[];  // milliseconds spent in the pit lane, per completed stop
   fuel: number[];  // fuel level (0-15) at the end of each lap, if known
   finished?: boolean;
+  deleted?: number[];  // laps (from 1) whose times were deleted: they still count as laps, not as times
 }
 
 export interface SessionRecord {
