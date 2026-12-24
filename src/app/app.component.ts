@@ -216,7 +216,8 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
         this.stateSubscription.unsubscribe();
         this.stateSubscription = null;
       }
-      if (connection && connection.name) {
+      // a demo selected earlier no longer counts once the demo is turned off
+      if (connection && connection.name && !(connection.type == 'demo' && !connection.demoControlUnit)) {
         this.logger.info('Connecting to ' + connection.name);
         // TODO: scan only backend responsible for this connection? provide backend.get()?
         firstValueFrom(from(this.backends.filter((backend) => { 

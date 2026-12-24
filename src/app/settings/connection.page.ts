@@ -86,8 +86,11 @@ export class ConnectionPage implements OnDestroy, OnInit {
       backendFilter: this.type,
       demoControlUnit: this.demo
     };
-    if (!isObjectSubset(connection, this.connection)) {
-      this.settings.setConnection(Object.assign({}, this.connection, connection)).catch(error => {
+    // turning the demo off also forgets it as the selected Control Unit, so
+    // the app stops racing the simulated cars instead of reconnecting to them
+    const forget = !this.demo && this.connection.type == 'demo' ? {type: undefined, name: undefined, address: undefined} : {};
+    if (!isObjectSubset(connection, this.connection) || Object.keys(forget).length) {
+      this.settings.setConnection(Object.assign({}, this.connection, connection, forget)).catch(error => {
         this.logger.error('Error setting connection parameters', error);
       });
     }
