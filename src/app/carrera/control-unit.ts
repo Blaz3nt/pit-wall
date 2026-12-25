@@ -54,6 +54,10 @@ export class Settings {
 
 export class ControlUnit {
 
+  // set while Check cars is open: cars passed over the line by hand then
+  // aren't counted as laps by a session running behind it
+  checking = false;
+
   private connection: Subject<ArrayBuffer>;
 
   private subscription: Subscription;

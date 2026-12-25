@@ -256,6 +256,14 @@ export class Session {
 
       const times = group.pipe(scan(([times, last, best, finished]: TimeInfo, [id, time, sensor]: [number, number, number]) => {
         const tail = times[times.length - 1] || [];
+        if (this.cu.checking) {
+          // passed by hand during Check cars: no lap and no sector time; the
+          // car's next lap is timed from here, where it was put back on track
+          if (sensor === 1) {
+            times[Math.max(times.length - 1, 0)] = [time];
+          }
+          return <TimeInfo>[times, last, best, finished];
+        }
         const minimum = sensor === 1 ? Math.max(this.options.minLapTime, this.lapMinimum || 0) : this.options.minLapTime;
         if (sensor && time > (tail.length >= sensor ? tail[sensor - 1] : -Infinity) + minimum) {
           if (sensor === 1) {

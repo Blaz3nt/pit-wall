@@ -174,6 +174,7 @@ export class RaceSettingsComponent implements AfterViewInit, OnDestroy, OnInit {
       return;
     }
     this.checking = true;
+    cu.checking = true;
     this.seen = new Set();
     this.lastSeen = null;
     this.lastSeenAt.clear();
@@ -193,6 +194,9 @@ export class RaceSettingsComponent implements AfterViewInit, OnDestroy, OnInit {
 
   private stopCheck() {
     this.checking = false;
+    if (this.cu.value) {
+      this.cu.value.checking = false;
+    }
     this.lastSeen = null;
     if (this.checkSubscription) {
       this.checkSubscription.unsubscribe();
