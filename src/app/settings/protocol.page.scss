@@ -181,6 +181,16 @@
     color: var(--ol-accent-text);
   }
 
+  .entry.mark {
+    background: rgba(255, 176, 32, 0.18);
+    .kind, .direction {
+      color: var(--ol-amber);
+    }
+    .text {
+      font-weight: 700;
+    }
+  }
+
   .entry.unknown {
     background: rgba(255, 176, 32, 0.1);
     .kind {

@@ -41,6 +41,7 @@ import {
   scanSharp,
   stopSharp,
   checkmarkSharp,
+  bookmarkSharp,
 } from 'ionicons/icons';
 
 import { Subscription, firstValueFrom, from } from 'rxjs';
@@ -50,7 +51,7 @@ import { AppSettings } from './app-settings';
 import { Backend } from './backend';
 import { ControlUnit } from './carrera';
 import { MenuComponent } from './menu';
-import { AppService, ControlUnitService, I18nAlertService, I18nToastService, LoggingService, SpeechService } from './services';
+import { AppService, ControlUnitService, I18nAlertService, I18nToastService, LoggingService, ProtocolLogService, SpeechService } from './services';
 
 const CONNECTION_TIMEOUT = 3000;
 
@@ -83,7 +84,8 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
     private speech: SpeechService,
     private toast: I18nToastService,
     private translate: TranslateService,
-    private swUpdate: SwUpdate)
+    private swUpdate: SwUpdate,
+    _protocolLog: ProtocolLogService)  // created here so it records from the start
   {
     addIcons({
       addSharp,
@@ -121,6 +123,7 @@ export class AppComponent implements AfterViewInit, OnInit, OnDestroy {
       scanSharp,
       stopSharp,
       checkmarkSharp,
+      bookmarkSharp,
     });
     if (window.screen) {
       this.orientationListener = () => {

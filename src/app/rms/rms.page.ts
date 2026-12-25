@@ -13,7 +13,7 @@ import { ControlUnit, ControlUnitMode, decodeMode } from '../carrera';
 import { addChampionship, addRound, createRound, getCurrentChampionship } from '../championship/championship';
 import { createSessionId, findQualifying, getBestTimes, saveSession } from '../history/history';
 import { getCurrentTrack, getModeRecord, setTrackRecord } from '../tracks/tracks';
-import { AppService, ControlUnitService, LoggingService, SpeechService, I18nAlertService, I18nToastService } from '../services';
+import { AppService, ControlUnitService, LoggingService, ProtocolLogService, SpeechService, I18nAlertService, I18nToastService } from '../services';
 
 import { LeaderboardItem } from './leaderboard';
 import { FuelState, getDelta, getRemainingLaps, updateFuel } from './pitwall';
@@ -116,7 +116,7 @@ export class RmsPage implements OnDestroy, OnInit {
     private logger: LoggingService, private settings: AppSettings, private speech: SpeechService,
     private popover: PopoverController, private translate: TranslateService, route: ActivatedRoute,
     private alertCtrl: AlertController, private menuCtrl: MenuController, private modalCtrl: ModalController, private alert: I18nAlertService,
-    private toast: I18nToastService, private router: Router)
+    private toast: I18nToastService, private router: Router, private protocolLog: ProtocolLogService)
   {
     const mode = route.snapshot.paramMap.get('mode');
     switch (mode) {
@@ -956,6 +956,78 @@ export class RmsPage implements OnDestroy, OnInit {
       event: event
     }).then(menu => {
       menu.present();
+    });
+  }
+
+  // the Mark button: notes this moment in the protocol log (it records in the
+  // background), so a car slowing or stopping can be matched to what the
+  // Control Unit and Pit Wall were doing at the time
+  async markProblem() {
+    const entry = this.protocolLog.mark('mark');
+    const choices = [
+      'One car slowed', 'One car stopped', 'One car started by itself',
+      'All cars slowed', 'All cars stopped', 'Something else'
+    ];
+    const labels: string[] = await Promise.all(choices.map(key => firstValueFrom(this.translate.get(key))));
+    const time = new Date(entry.time).toLocaleTimeString();
+    this.alert.show({
+      header: 'Mark',
+      message: 'Marked in the protocol log at {{time}}. What happened?',
+      messageParams: {time: time},
+      inputs: choices.map((key, i) => ({type: 'radio' as const, label: labels[i], value: key})),
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel',
+        handler: () => {
+          this.toast.showShortCenter('Marked');
+        }
+      }, {
+        text: 'OK',
+        handler: (what: string) => {
+          if (!what) {
+            this.toast.showShortCenter('Marked');
+          } else if (what.startsWith('One car')) {
+            this.markWhichCar(entry, what);
+          } else {
+            this.protocolLog.updateMark(entry, 'mark: ' + what.toLowerCase());
+            this.toast.showShortCenter('Marked');
+          }
+        }
+      }]
+    });
+  }
+
+  private async markWhichCar(entry: ReturnType<ProtocolLogService['mark']>, what: string) {
+    const drivers = await firstValueFrom(this.settings.getDrivers());
+    const racing = this.session?.options.cars;
+    const cars = racing?.length ? racing : [0, 1, 2, 3, 4, 5];
+    const labels: string[] = await Promise.all(cars.map(async id => {
+      const car = await firstValueFrom(this.translate.get('Car {{number}}', {number: id + 1}));
+      const name = (drivers[id]?.name || '').trim();
+      return name ? car + ' · ' + name : car;
+    }));
+    const unsure = await firstValueFrom(this.translate.get('Not sure'));
+    this.protocolLog.updateMark(entry, 'mark: ' + what.toLowerCase());
+    this.alert.show({
+      header: 'Which car?',
+      inputs: [...cars.map((id, i) => ({type: 'radio' as const, label: labels[i], value: id})), {
+        type: 'radio' as const, label: unsure, value: -1
+      }],
+      buttons: [{
+        text: 'Cancel',
+        role: 'cancel',
+        handler: () => {
+          this.toast.showShortCenter('Marked');
+        }
+      }, {
+        text: 'OK',
+        handler: (id: number) => {
+          if (typeof id == 'number' && id >= 0) {
+            this.protocolLog.updateMark(entry, `mark: ${what.toLowerCase()}, car ${id + 1}`);
+          }
+          this.toast.showShortCenter('Marked');
+        }
+      }]
     });
   }
 

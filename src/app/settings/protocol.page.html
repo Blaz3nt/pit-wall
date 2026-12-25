@@ -68,11 +68,11 @@
       <div class="entry" *ngFor="let e of shownEntries" [ngClass]="e.kind">
         <div class="line">
           <span class="time ol-num">{{e.time | date:'HH:mm:ss.SSS'}}</span>
-          <span class="direction" [attr.aria-label]="e.direction == 'in' ? 'received' : 'sent'">{{e.direction == 'in' ? '↓' : '↑'}}</span>
+          <span class="direction" [attr.aria-label]="e.direction == 'in' ? 'received' : e.direction == 'out' ? 'sent' : 'mark'">{{e.direction == 'in' ? '↓' : e.direction == 'out' ? '↑' : '★'}}</span>
           <span class="kind">{{e.kind}}</span>
           <span class="text">{{e.text}}</span>
         </div>
-        <div class="raw ol-num">{{e.ascii}} &nbsp; {{e.hex}}</div>
+        <div class="raw ol-num" *ngIf="e.hex">{{e.ascii}} &nbsp; {{e.hex}}</div>
       </div>
     </section>
   </div>

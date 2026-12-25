@@ -8,6 +8,10 @@
       <ion-button *ngIf="(orientation | async) == 'landscape'" (click)="toggleSpeech()">
         <ion-icon slot="icon-only" [name]="options?.speech ? 'volume-high-sharp' : 'volume-mute-sharp'"></ion-icon>
       </ion-button>
+      <ion-button class="mark-button" (click)="markProblem()" [attr.aria-label]="'Mark' | translate">
+        <ion-icon slot="start" name="bookmark-sharp" aria-hidden="true"></ion-icon>
+        {{'Mark' | translate}}
+      </ion-button>
       <ion-button (click)="showMenu($event)">
         <ion-icon slot="icon-only" name="ellipsis-vertical-sharp"></ion-icon>
       </ion-button>
